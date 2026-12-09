@@ -1,0 +1,7 @@
+# local tool and editor files
+.cloud-attachments/
+.freebuff/
+.opencode/
+.DS_Store
+Thumbs.db
+desktop.ini
