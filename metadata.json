@@ -1,0 +1,6 @@
+{
+  "name": "Portofolio Game — Firmas Ferdiasnya",
+  "description": "Portofolio game independen karya Firmas Ferdiasnya. Poster panel monokrom dengan aksen merah.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

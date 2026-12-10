@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tambah Porto — Portofolio Game</title>
+  <meta name="theme-color" content="#E8452C" />
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Space+Mono:wght@400;700&family=Permanent+Marker&family=Archivo+Black&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="tambah.css" />
+</head>
+<body>
+  <header class="site-header is-stuck">
+    <div class="container">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">+</span>
+        <span>Tambah Porto</span>
+      </a>
+      <div class="header-actions">
+        <a class="btn btn-ghost btn-sm" href="edit.html">
+          <span>Edit Visual</span><span class="arrow" aria-hidden="true">✎</span>
+        </a>
+        <a class="btn btn-primary btn-sm" href="index.html">
+          <span>Lihat Website</span><span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container tool">
+    <nav class="tool-tabs" aria-label="Mode alat">
+      <button type="button" class="tab-btn is-active" data-tab="karya" aria-pressed="true">Karya</button>
+      <button type="button" class="tab-btn" data-tab="dekorasi" aria-pressed="false">Dekorasi</button>
+      <a class="tab-btn" href="edit.html" style="margin-left:auto;text-decoration:none;color:var(--spot)">Edit Visual (Canva-style) ↗</a>
+    </nav>
+
+    <div class="tab-panel" id="panel-karya">
+    <div class="tool-head">
+      <span class="eyebrow">Alat bantu</span>
+      <h1>Tambah, edit, dan hapus karya — tanpa menulis kode.</h1>
+      <p class="lead">
+        Isi kolom di bawah, klik <strong>Simpan ke daftar</strong>, lalu klik
+        <strong>Simpan ke content.js</strong> (atau <strong>Download content.js</strong>).
+        Tidak perlu lagi salin-tempel kode manual.
+      </p>
+      <img class="mascot m-peace" src="assets/jane/3-peace.webp" alt="" aria-hidden="true" loading="lazy" />
+      <div id="draftNote" class="tool-note" hidden>
+        Isian terakhir dipulihkan dari perangkat ini.
+        <button type="button" class="link-btn" id="clearDraft">Hapus draft</button>
+      </div>
+    </div>
+
+    <div class="tool-grid">
+      <!-- ---------------- FORM ---------------- -->
+      <form class="panel" id="form" novalidate>
+        <h2 class="panel-title" id="formTitle">Data karya baru</h2>
+
+        <div class="field">
+          <label for="judul">Judul <span class="req">wajib</span></label>
+          <input id="judul" name="judul" type="text" placeholder="Contoh: Aether Run" autocomplete="off" />
+          <p class="hint">Nama game / proyek yang mau ditampilkan.</p>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="genre">Genre / jenis</label>
+            <input id="genre" name="genre" type="text" placeholder="Platformer 2D" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="status">Status</label>
+            <input id="status" name="status" type="text" list="statusList" placeholder="Konsep" autocomplete="off" />
+            <datalist id="statusList">
+              <option value="Konsep"></option>
+              <option value="Prototipe"></option>
+              <option value="Dalam Pengerjaan"></option>
+              <option value="Demo Tersedia"></option>
+              <option value="Segera Hadir"></option>
+              <option value="Rilis 2026"></option>
+            </datalist>
+          </div>
+          <div class="field">
+            <label for="tahun">Tahun</label>
+            <input id="tahun" name="tahun" type="text" inputmode="numeric" placeholder="2026" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="deskripsi">Deskripsi</label>
+          <textarea id="deskripsi" name="deskripsi" rows="4" placeholder="Dua sampai tiga kalimat: ide intinya apa, dan apa yang membuatnya menarik."></textarea>
+          <p class="hint">Tulis dalam satu paragraf, tanpa menekan Enter di tengah.</p>
+        </div>
+
+        <div class="field">
+          <label for="gambar">Gambar cover</label>
+          <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-label="Tarik gambar ke sini atau klik untuk memilih file">
+            <div class="drop-inner" id="dropInner">
+              <strong>Tarik gambar ke sini</strong>
+              <span>atau klik untuk memilih file</span>
+              <em>JPG / PNG / WebP — otomatis dikecilkan dan ikut tersimpan di content.js</em>
+            </div>
+            <img id="dropPreview" alt="Pratinjau gambar cover" hidden />
+          </div>
+          <input id="gambarFile" type="file" accept="image/*" hidden />
+          <div class="drop-actions" id="dropActions" hidden>
+            <span class="hint" id="gambarInfo"></span>
+            <button type="button" class="link-btn" id="hapusGambar">Hapus gambar</button>
+          </div>
+          <input id="gambar" name="gambar" type="text" placeholder="atau tulis path manual: assets/nama-file.jpg" autocomplete="off" />
+          <p class="hint">
+            Hasil drop/klik disimpan langsung di dalam <code>content.js</code>, jadi tidak perlu
+            menyalin file ke folder <code>assets/</code>. Kosongkan kalau belum ada gambar.
+          </p>
+        </div>
+
+        <!-- ======= CROP & RASIO GAMBAR COVER ======= -->
+        <div class="field crop-field">
+          <label for="cropRasio">Rasio &amp; crop gambar</label>
+          <div class="crop-toolbar">
+            <select id="cropRasio">
+              <option value="">Asli (tanpa crop)</option>
+              <option value="16/9">16 : 9 (lebar)</option>
+              <option value="4/3">4 : 3 (klasik)</option>
+              <option value="1/1">1 : 1 (persegi)</option>
+              <option value="21/9">21 : 9 (sinematik)</option>
+              <option value="3/4">3 : 4 (potret)</option>
+            </select>
+            <button type="button" class="btn btn-ghost btn-sm" id="cropReset">
+              <span>Reset crop</span>
+            </button>
+          </div>
+          <div class="crop-stage" id="cropStage" hidden>
+            <img id="cropImg" alt="Pratinjau crop" draggable="false" />
+            <div class="crop-box" id="cropBox">
+              <span class="crop-handle h-nw" data-h="nw"></span>
+              <span class="crop-handle h-ne" data-h="ne"></span>
+              <span class="crop-handle h-sw" data-h="sw"></span>
+              <span class="crop-handle h-se" data-h="se"></span>
+              <span class="crop-grid" aria-hidden="true"></span>
+            </div>
+          </div>
+          <p class="hint" id="cropHint">
+            Seret kotak untuk menggeser area crop, atau tarik sudutnya untuk mengubah ukuran.
+            Pilih rasio di atas untuk mengunci bentuk.
+          </p>
+        </div>
+
+        <div class="field">
+          <label for="trailer">Link trailer</label>
+          <input id="trailer" name="trailer" type="url" placeholder="https://youtube.com/watch?v=..." autocomplete="off" />
+          <p class="hint">Opsional. Kosongkan kalau belum ada.</p>
+        </div>
+
+        <!-- ======= SCREENSHOTS / GIF DARI DALAM GAME ======= -->
+        <div class="field">
+          <label>Screenshot / GIF gameplay (diakses per game)</label>
+          <p class="hint">Tarik atau klik untuk menambah beberapa gambar sekaligus. JPG / PNG / WebP / GIF (maks 8). Nanti muncul langsung lewat tombol <strong>Gameplay</strong> / klik gambar game di halaman utama.</p>
+          <div class="shot-drop-zone" id="shotDropZone" role="button" tabindex="0" aria-label="Tarik screenshot ke sini atau klik untuk memilih">
+            <div class="drop-inner" id="shotDropInner">
+              <strong>Tarik screenshot / GIF ke sini</strong>
+              <span>atau klik untuk memilih (bisa pilih banyak sekaligus)</span>
+              <em>JPG / PNG / WebP / GIF — maks 8 gambar</em>
+            </div>
+          </div>
+          <input id="shotFiles" type="file" accept="image/*,.gif" multiple hidden />
+          <div class="shot-grid" id="shotGrid"></div>
+          <p class="form-status" id="shotStatus" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="field">
+          <label>Tautan tambahan</label>
+          <div class="repeat-list" id="tautanList"></div>
+          <button type="button" class="btn btn-ghost btn-sm" id="addTautan">
+            <span>+ Tambah tautan</span>
+          </button>
+          <p class="hint">Misalnya halaman itch.io, Steam, atau demo. Boleh dikosongkan.</p>
+        </div>
+
+        <label class="check">
+          <input type="checkbox" id="unggulan" />
+          <span>
+            <strong>Tampilkan sebagai karya utama</strong>
+            <em>Kartunya jadi lebih besar dan selebar halaman.</em>
+          </span>
+        </label>
+
+        <div class="tool-actions">
+          <button type="submit" class="btn btn-primary">
+            <span id="submitLabel">Simpan ke daftar</span><span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button type="button" class="btn btn-ghost" id="cancelEdit" hidden>Batal edit</button>
+          <button type="button" class="btn btn-ghost" id="resetForm">Kosongkan form</button>
+        </div>
+        <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+      </form>
+
+      <!-- ---------------- SAMPING ---------------- -->
+      <aside class="tool-side">
+        <div class="panel" id="panelDaftar">
+          <div class="panel-head">
+            <h2 class="panel-title" id="listTitle">Daftar karya (0)</h2>
+            <button type="button" class="btn btn-ghost btn-sm" id="syncFromFile">
+              <span>Muat dari content.js</span>
+            </button>
+          </div>
+          <ul class="entry-list" id="entryList"></ul>
+          <p class="hint" id="listNote"></p>
+        </div>
+
+        <div class="panel">
+          <h2 class="panel-title">Pratinjau kartu</h2>
+          <div class="preview-box">
+            <img class="mascot m-mouse" src="assets/jane/4-mouse.webp" alt="" aria-hidden="true" loading="lazy" />
+            <article class="card" id="previewCard">
+              <div class="card-media" id="previewMedia"></div>
+              <div class="card-body">
+                <div class="card-top">
+                  <span class="pill" id="previewStatus">Konsep</span>
+                  <span class="meta" id="previewMeta"></span>
+                </div>
+                <h3 id="previewJudul">Judul karya</h3>
+                <p id="previewDeskripsi">Deskripsi singkat akan muncul di sini.</p>
+                <div class="card-links" id="previewLinks"></div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Simpan ke content.js</h2>
+            <div class="panel-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="saveFileBtn">
+                <span>Simpan ke content.js</span>
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" id="downloadFileBtn">
+                <span>Download content.js</span>
+              </button>
+            </div>
+          </div>
+          <p class="form-status" id="karyaSaveStatus" role="status" aria-live="polite"></p>
+          <div class="steps">
+            <p><span>1</span> Klik <strong>Simpan ke content.js</strong>, lalu pilih file <code>content.js</code> (cukup sekali per sesi).</p>
+            <p><span>2</span> Kalau pakai HP / browser selain Chrome &amp; Edge, klik <strong>Download content.js</strong> lalu timpa file lama.</p>
+            <p><span>3</span> Refresh <code>index.html</code> untuk cek hasil, lalu <code>git push</code> jika ingin update GitHub/Vercel.</p>
+          </div>
+          <details class="code-details">
+            <summary>Lihat / salin kode manual (opsional)</summary>
+            <div class="code-details-bar">
+              <button type="button" class="btn btn-ghost btn-sm" id="copyBtn">
+                <span>Salin semua kode</span>
+              </button>
+            </div>
+            <pre class="output" id="output"></pre>
+          </details>
+          <img class="mascot m-question" src="assets/jane/5-question.webp" alt="" aria-hidden="true" loading="lazy" />
+        </div>
+      </aside>
+    </div>
+    </div><!-- /panel-karya -->
+
+    <!-- ================= TAB DEKORASI ================= -->
+    <div class="tab-panel" id="panel-dekorasi" hidden>
+      <div class="tool-head">
+        <span class="eyebrow">Alat bantu</span>
+        <h1>Atur dekorasi &amp; maskot — geser, ganti, sembunyikan.</h1>
+        <p class="lead">
+          Pilih slot, atur posisi/ukuran/rotasi pakai slider, lihat pratinjaunya
+          langsung. Kalau sudah pas, klik <strong>Simpan ke content.js</strong>
+          atau <strong>Download content.js</strong> — tidak perlu salin kode manual.
+        </p>
+        <p style="margin-top:12px">
+          <a class="btn btn-primary btn-sm" href="edit.html">
+            <span>Buka Editor Visual Penuh (geser langsung di halaman + edit teks)</span><span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </p>
+      </div>
+
+      <div class="tool-grid deko-grid">
+        <!-- ----- FORM DEKORASI ----- -->
+        <form class="panel" id="dekoForm" novalidate>
+          <h2 class="panel-title">Pengaturan dekorasi</h2>
+
+          <div class="field">
+            <label for="dekoSlot">Slot dekorasi</label>
+            <select id="dekoSlot">
+              <option value="hero.karakter">Hero — Karakter utama</option>
+              <option value="hero.stiker">Hero — Stiker</option>
+              <option value="hero.ghost">Hero — Bayangan ghost (on/off)</option>
+              <option value="game">Section Game</option>
+              <option value="tentang">Section Tentang</option>
+              <option value="galeri">Section Galeri (tampil jika galeri.item diisi)</option>
+              <option value="kontak[0]">Kontak — hiasan 1</option>
+              <option value="kontak[1]">Kontak — hiasan 2</option>
+            </select>
+          </div>
+
+          <div class="field" id="dekoGhostField" hidden>
+            <label class="check">
+              <input type="checkbox" id="dekoGhost" />
+              <span><strong>Tampilkan bayangan ghost</strong>
+              <em>Siluet karakter di belakang hero. Otomatis mengikuti gambar karakter utama.</em></span>
+            </label>
+          </div>
+
+          <div id="dekoSpriteFields" hidden>
+            <div class="field">
+              <label for="dekoGambar">Gambar (path atau data)</label>
+              <div class="drop-zone" id="dekoDrop" role="button" tabindex="0" aria-label="Pilih gambar dekorasi">
+                <div class="drop-inner" id="dekoDropInner">
+                  <strong>Tarik gambar ke sini</strong>
+                  <span>atau klik untuk memilih</span>
+                </div>
+                <img id="dekoDropPreview" alt="" hidden />
+              </div>
+              <input id="dekoFile" type="file" accept="image/*" hidden />
+              <input id="dekoGambar" type="text" placeholder="assets/jane/3-peace.webp" autocomplete="off" />
+              <p class="hint">Bisa path bebas (mis. <code>assets/maskot-baru/pose.webp</code>) atau upload file — otomatis dikecilkan &amp; di-embed.</p>
+            </div>
+
+            <div class="field-grid">
+              <div class="field">
+                <label for="dekoX">Posisi X <span class="hint-inline" id="dekoXVal">50</span>%</label>
+                <input id="dekoX" type="range" min="-20" max="120" value="50" step="1" />
+              </div>
+              <div class="field">
+                <label for="dekoY">Posisi Y <span class="hint-inline" id="dekoYVal">50</span>%</label>
+                <input id="dekoY" type="range" min="-20" max="120" value="50" step="1" />
+              </div>
+            </div>
+
+            <div class="field-grid">
+              <div class="field">
+                <label for="dekoSize">Ukuran</label>
+                <input id="dekoSize" type="text" placeholder="150px atau 22%" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="dekoRotasi">Rotasi <span class="hint-inline" id="dekoRotVal">0</span>°</label>
+                <input id="dekoRotasi" type="range" min="-180" max="180" value="0" step="1" />
+              </div>
+            </div>
+
+            <div class="field-grid">
+              <label class="check">
+                <input type="checkbox" id="dekoFlip" />
+                <span><strong>Flip</strong><em>Cerminkan horizontal</em></span>
+              </label>
+              <label class="check">
+                <input type="checkbox" id="dekoTampil" checked />
+                <span><strong>Tampil</strong><em>Centang untuk menampilkan</em></span>
+              </label>
+            </div>
+
+            <div class="tool-actions">
+              <button type="button" class="btn btn-primary" id="dekoReset">
+                <span>Reset slot ini</span>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- ----- SAMPING DEKORASI ----- -->
+        <aside class="tool-side">
+          <div class="panel">
+            <h2 class="panel-title">Pratinjau</h2>
+            <div class="deko-preview" id="dekoPreview">
+              <div class="deko-stage" id="dekoStage"></div>
+              <div class="deko-grid-bg" aria-hidden="true"></div>
+            </div>
+            <p class="hint">Kotak abu-abu = batas section. Garis tengah = posisi X/Y sprite.</p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">Simpan ke content.js</h2>
+              <div class="panel-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="dekoSaveBtn">
+                  <span>Simpan ke content.js</span>
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm" id="dekoDownloadBtn">
+                  <span>Download content.js</span>
+                </button>
+              </div>
+            </div>
+            <p class="form-status" id="dekoSaveStatus" role="status" aria-live="polite"></p>
+            <div class="steps">
+              <p><span>1</span> Klik <strong>Simpan ke content.js</strong> (pilih file <code>content.js</code> sekali saja per sesi).</p>
+              <p><span>2</span> Atau klik <strong>Download content.js</strong> jika tombol simpan langsung tidak tersedia.</p>
+              <p><span>3</span> Refresh <code>index.html</code> untuk melihat perubahan.</p>
+            </div>
+            <details class="code-details">
+              <summary>Lihat / salin kode manual (opsional)</summary>
+              <div class="code-details-bar">
+                <button type="button" class="btn btn-ghost btn-sm" id="dekoCopy">
+                  <span>Salin kode dekorasi</span>
+                </button>
+              </div>
+              <pre class="output" id="dekoOutput"></pre>
+            </details>
+          </div>
+        </aside>
+      </div>
+    </div><!-- /panel-dekorasi -->
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>Alat bantu lokal — bisa simpan langsung ke <code>content.js</code> atau download file utuhnya.</span>
+      <a class="to-top" href="index.html">Kembali ke website <span aria-hidden="true">→</span></a>
+    </div>
+  </footer>
+
+  <script src="content.js"></script>
+  <script src="tambah.js"></script>
+  <script src="crop.js"></script>
+  <script src="dekorasi.js"></script>
+  <script src="simpan.js"></script>
+  <script>
+    /* Kalau tambah.js tidak termuat (mis. belum diunggah), halaman ini jadi
+       tombol mati. Tampilkan peringatan supaya tidak bingung. */
+    (function () {
+      if (window.__TAMBAH_SIAP) return;
+
+      var kotak = document.createElement("div");
+      kotak.className = "boot-error";
+      kotak.innerHTML =
+        "<strong>Alat bantu gagal dimuat.</strong> " +
+        "Pastikan file <code>tambah.js</code> ada di folder yang sama dengan " +
+        "<code>tambah.html</code>, lalu buka ulang halaman ini. Kalau website " +
+        "sudah diunggah, unggah ulang seluruh foldernya (termasuk " +
+        "<code>tambah.js</code> dan <code>content.js</code>).";
+
+      var utama = document.querySelector("main.tool");
+      if (utama) utama.insertBefore(kotak, utama.firstChild);
+    })();
+  </script>
+</body>
+</html>

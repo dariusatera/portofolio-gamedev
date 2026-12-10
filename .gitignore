@@ -1,7 +1,14 @@
-# local tool and editor files
-.cloud-attachments/
-.freebuff/
-.opencode/
+node_modules/
+build/
+dist/
+coverage/
 .DS_Store
-Thumbs.db
-desktop.ini
+*.log
+.env*
+!.env.example
+
+.vercel
+.env*
+
+# AI Studio local artifacts
+.aistudio/

@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Edit Visual — Portofolio Game</title>
+  <meta name="theme-color" content="#E8452C" />
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Space+Mono:wght@400;700&family=Permanent+Marker&family=Archivo+Black&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="edit.css" />
+</head>
+<body>
+  <div class="ed-shell">
+    <!-- ================= TOOLBAR ATAS ================= -->
+    <header class="ed-bar">
+      <div class="ed-group">
+        <a class="ed-brand" href="index.html" title="Kembali ke website utama">
+          <span class="ed-mark">✎</span>
+          <span>Edit Visual</span>
+        </a>
+        <a class="ed-btn" href="tambah.html">Tambah Karya</a>
+        <a class="ed-btn" href="index.html" target="_blank" rel="noopener">Lihat Web ↗</a>
+      </div>
+
+      <div class="ed-group">
+        <button type="button" class="ed-btn" id="undoBtn" disabled title="Undo (Ctrl+Z)">↶ Undo</button>
+        <button type="button" class="ed-btn" id="redoBtn" disabled title="Redo (Ctrl+Y)">↷ Redo</button>
+        <button type="button" class="ed-btn is-spot" id="addElemBtn">+ Tambah Stiker / Elemen</button>
+        <button type="button" class="ed-btn is-danger" id="delBtn" disabled title="Hapus elemen terpilih (Del)">Hapus</button>
+      </div>
+
+      <div class="ed-group">
+        <button type="button" class="ed-btn is-primary" id="editSaveBtn">Simpan ke content.js</button>
+        <button type="button" class="ed-btn" id="editDownloadBtn">Download content.js</button>
+      </div>
+    </header>
+
+    <!-- ================= SUB-BAR NAVIGASI & STATUS ================= -->
+    <div class="ed-subbar">
+      <div class="ed-jumps" aria-label="Lompat ke bagian">
+        <span>Bagian:</span>
+        <button type="button" class="ed-jump" data-jump="#atas">Hero</button>
+        <button type="button" class="ed-jump" data-jump="#game">Game</button>
+        <button type="button" class="ed-jump" data-jump="#tentang">Tentang</button>
+        <button type="button" class="ed-jump" data-jump="#galeri">Galeri</button>
+        <button type="button" class="ed-jump" data-jump="#kontak">Kontak</button>
+      </div>
+      <div class="ed-vp" aria-label="Ukuran layar kanvas">
+        <span>Layar:</span>
+        <button type="button" class="ed-jump is-active" data-vp="desktop">Desktop 1280px</button>
+        <button type="button" class="ed-jump" data-vp="full">Penuh</button>
+        <button type="button" class="ed-jump" data-vp="mobile">HP 390px</button>
+        <span class="ed-vp-zoom" id="vpZoomLabel"></span>
+      </div>
+      <p class="ed-status" id="editSaveStatus" role="status" aria-live="polite">
+        Klik teks untuk edit langsung · Klik &amp; seret stiker untuk geser · Ctrl+Z untuk Undo
+      </p>
+    </div>
+
+    <!-- ================= KANVAS + INSPECTOR ================= -->
+    <main class="ed-main">
+      <div class="ed-canvas-wrap" id="canvasWrap">
+        <div class="ed-stage" id="canvasStage">
+          <iframe id="canvasFrame" class="ed-frame" src="index.html?editor=1" title="Kanvas Editor Visual"></iframe>
+        </div>
+      </div>
+
+      <aside class="ed-side" aria-label="Panel Properti">
+        <!-- Tidak ada pilihan -->
+        <section id="insEmpty">
+          <h2 class="ed-sec-title">Editor Kanvas</h2>
+          <ul class="ed-tips">
+            <li><strong>Edit teks:</strong> klik langsung teks mana saja di halaman (judul, subjudul, paragraf, nama, tombol, footer).</li>
+            <li><strong>Geser elemen:</strong> klik lalu seret maskot, stiker, atau badge ke mana saja.</li>
+            <li><strong>Ubah ukuran:</strong> tarik titik merah di pojok kanan-bawah elemen terpilih, atau atur lewat panel ini.</li>
+            <li><strong>Tambah stiker / badge:</strong> klik <em>+ Tambah Stiker / Elemen</em> di atas.</li>
+            <li><strong>Hapus elemen:</strong> klik elemen lalu tekan tombol <code>Delete</code> atau <em>Hapus</em>.</li>
+          </ul>
+
+          <hr class="ed-divider" />
+
+          <div class="ed-field">
+            <label class="ed-check">
+              <input type="checkbox" id="optGhost" />
+              <span>Tampilkan bayangan ghost Hero</span>
+            </label>
+          </div>
+
+          <div class="ed-field">
+            <label>Aksi Data</label>
+            <div class="ed-row-2">
+              <button type="button" class="ed-btn" id="reloadFileBtn">Muat Ulang File</button>
+              <button type="button" class="ed-btn is-danger" id="resetAllBtn">Reset Draft</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Properti Dekorasi / Stiker terpilih -->
+        <section id="insDeco" hidden>
+          <span class="ed-badge" id="insDecoTag">Stiker</span>
+          <h2 class="ed-sec-title" id="insDecoTitle">Elemen Terpilih</h2>
+
+          <div id="insDecoTextWrap" class="ed-field" hidden>
+            <label for="insBadgeText">Teks Stiker</label>
+            <input type="text" id="insBadgeText" />
+          </div>
+
+          <div id="insDecoColorWrap" class="ed-field" hidden>
+            <label for="insBadgeColor">Warna Badge</label>
+            <select id="insBadgeColor">
+              <option value="spot">Merah Spot (#E8452C)</option>
+              <option value="ink">Hitam Tinta (#23272A)</option>
+              <option value="paper">Putih (#FFFFFF)</option>
+            </select>
+          </div>
+
+          <div id="insDecoPosWrap">
+            <div class="ed-field" id="insSectionWrap" hidden>
+              <label for="insSection">Bagian (Section)</label>
+              <select id="insSection">
+                <option value="hero">Hero (Bagian Atas)</option>
+                <option value="game">Game / Karya</option>
+                <option value="tentang">Tentang</option>
+                <option value="galeri">Galeri</option>
+                <option value="kontak">Kontak</option>
+              </select>
+            </div>
+
+            <div class="ed-row-2">
+              <div class="ed-field">
+                <label for="insX">Posisi X <span id="insXVal">50%</span></label>
+                <input type="range" id="insX" min="-50" max="150" step="0.5" />
+              </div>
+              <div class="ed-field">
+                <label for="insY">Posisi Y <span id="insYVal">50%</span></label>
+                <input type="range" id="insY" min="-50" max="150" step="0.5" />
+              </div>
+            </div>
+
+            <div class="ed-field">
+              <label for="insSize">Ukuran (contoh: 150px atau 22%)</label>
+              <div class="ed-row-2">
+                <input type="range" id="insSizeRange" min="16" max="360" step="2" />
+                <input type="text" id="insSize" />
+              </div>
+            </div>
+
+            <div class="ed-field">
+              <label for="insRot">Rotasi <span id="insRotVal">0°</span></label>
+              <input type="range" id="insRot" min="-180" max="180" step="1" />
+            </div>
+
+            <div class="ed-field" id="insLayerWrap">
+              <label for="insZ">Lapisan (Layer) <span id="insZVal">5</span></label>
+              <div class="ed-layer-grid">
+                <button type="button" class="ed-btn" id="layerBackBtn" title="Taruh di belakang teks &amp; kartu">Belakang Teks</button>
+                <button type="button" class="ed-btn" id="layerDownBtn" title="Turunkan 1 lapisan">Mundur −1</button>
+                <button type="button" class="ed-btn" id="layerUpBtn" title="Naikkan 1 lapisan">Maju +1</button>
+                <button type="button" class="ed-btn" id="layerFrontBtn" title="Taruh paling depan">Paling Depan</button>
+              </div>
+              <input type="range" id="insZ" min="0" max="30" step="1" />
+            </div>
+
+            <div class="ed-field" id="insFlipWrap">
+              <label class="ed-check">
+                <input type="checkbox" id="insFlip" />
+                <span>Cerminkan Horizontal (Flip)</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="insImgWrap">
+            <div class="ed-field">
+              <label>Ganti Gambar (Pose Jane)</label>
+              <div class="ed-presets" id="insPresets"></div>
+            </div>
+            <div class="ed-field">
+              <button type="button" class="ed-btn" id="insUploadBtn" style="width:100%">Upload Gambar Sendiri…</button>
+              <input type="file" id="insFileInput" accept="image/*" hidden />
+            </div>
+          </div>
+
+          <button type="button" class="ed-btn is-danger" id="insDeleteBtn" style="width:100%">Hapus Elemen Ini</button>
+        </section>
+
+        <!-- Properti Teks terpilih -->
+        <section id="insText" hidden>
+          <span class="ed-badge">Edit Teks</span>
+          <h2 class="ed-sec-title" id="insTextPath">Teks</h2>
+
+          <div class="ed-field">
+            <label for="insTextInput">Isi Teks</label>
+            <textarea id="insTextInput" rows="5"></textarea>
+          </div>
+
+          <div id="insListActions" class="ed-field" hidden>
+            <label>Item Daftar</label>
+            <div class="ed-row-2">
+              <button type="button" class="ed-btn" id="insAddItemBtn">+ Tambah Item</button>
+              <button type="button" class="ed-btn is-danger" id="insDelItemBtn">Hapus Item</button>
+            </div>
+          </div>
+
+          <button type="button" class="ed-btn is-primary" id="insDoneTextBtn" style="width:100%">Selesai Edit Teks</button>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ================= MODAL TAMBAH ELEMEN / STIKER ================= -->
+  <div class="ed-modal-bg" id="addModal" hidden>
+    <div class="ed-modal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+      <div class="ed-modal-head">
+        <h2 id="addModalTitle">+ Tambah Stiker / Elemen</h2>
+        <button type="button" class="ed-btn" id="closeAddModal">Tutup ×</button>
+      </div>
+
+      <div class="ed-field">
+        <label for="addSection">Taruh di Bagian (Section)</label>
+        <select id="addSection">
+          <option value="hero">Hero (Bagian Atas)</option>
+          <option value="game">Game / Karya</option>
+          <option value="tentang">Tentang</option>
+          <option value="galeri">Galeri</option>
+          <option value="kontak">Kontak</option>
+        </select>
+      </div>
+
+      <div class="ed-tabs">
+        <button type="button" class="ed-tab is-active" data-add-tab="gambar">Stiker Gambar</button>
+        <button type="button" class="ed-tab" data-add-tab="teks">Stiker Teks / Badge</button>
+      </div>
+
+      <div id="addTabGambar">
+        <div class="ed-field">
+          <label>Pilih Maskot Jane (Klik untuk langsung pasang)</label>
+          <div class="ed-presets" id="addPresets"></div>
+        </div>
+        <div class="ed-field">
+          <label>Atau Upload Gambar Sendiri (PNG / WebP / JPG)</label>
+          <button type="button" class="ed-btn is-primary" id="addUploadBtn" style="width:100%">Pilih File Gambar…</button>
+          <input type="file" id="addFileInput" accept="image/*" hidden />
+        </div>
+      </div>
+
+      <div id="addTabTeks" hidden>
+        <div class="ed-field">
+          <label for="addBadgeText">Teks Stiker / Label</label>
+          <input type="text" id="addBadgeText" value="POP OUT!" placeholder="Contoh: NEW!, DEMO, 2026" />
+        </div>
+        <div class="ed-field">
+          <label for="addBadgeColor">Gaya Warna</label>
+          <select id="addBadgeColor">
+            <option value="spot">Merah Spot (#E8452C)</option>
+            <option value="ink">Hitam Tinta (#23272A)</option>
+            <option value="paper">Putih (#FFFFFF)</option>
+          </select>
+        </div>
+        <button type="button" class="ed-btn is-spot" id="addConfirmTextBtn" style="width:100%">Pasang Stiker Teks</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="content.js"></script>
+  <script src="simpan.js"></script>
+  <script src="edit.js"></script>
+</body>
+</html>
