@@ -402,6 +402,42 @@ body {
   margin: 4px 0;
 }
 
+.ed-mode-banner {
+  border: 2px solid var(--spot);
+  background: #fff4f1;
+  color: var(--ink);
+  padding: 8px 10px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
+.ed-mode-banner strong {
+  display: block;
+  color: var(--spot);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 2px;
+}
+
+.ed-hidden-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ed-hidden-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 2px solid var(--ink);
+  background: #fff;
+  font-size: 10.5px;
+}
+
 /* ---------- modal tambah elemen / stiker ---------- */
 .ed-modal-bg {
   position: fixed;

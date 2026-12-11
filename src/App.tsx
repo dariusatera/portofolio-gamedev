@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom';
 import { Menu, X } from 'lucide-react';
 import { DynamicCursor } from './components/DynamicCursor';
 import { GameModal } from './components/GameModal';
-import { DecoItem, isEmptyUrl, PortfolioData, portfolioData, safeUrl } from './data/portfolioData';
+import { DecoItem, DecoMobileOverride, isEmptyUrl, PortfolioData, portfolioData, safeUrl } from './data/portfolioData';
 
 declare global {
   interface Window {
@@ -69,6 +69,17 @@ function formatImageClass(src?: string): string {
   return /\.(jpe?g)(\?|#|$)/i.test(src) ? 'is-jpg' : 'is-png';
 }
 
+function resolveDecoItem<T extends { mobile?: DecoMobileOverride }>(
+  item: T | undefined,
+  isMobile: boolean,
+): T | undefined {
+  if (!item) return undefined;
+  if (isMobile && item.mobile && typeof item.mobile === 'object') {
+    return { ...item, ...item.mobile };
+  }
+  return item;
+}
+
 function buildDecoStyle(item: DecoItem | undefined, defaultZ = 3): CSSProperties | null {
   if (!item || item.tampil === false) return null;
   if (item.jenis !== 'teks' && !item.gambar) return null;
@@ -78,8 +89,14 @@ function buildDecoStyle(item: DecoItem | undefined, defaultZ = 3): CSSProperties
   const rot = Number(item.rotasi ?? 0);
   const zIndex = typeof item.z === 'number' && !Number.isNaN(item.z) ? item.z : defaultZ;
 
+  const vars = {
+    '--deco-x': `${x}%`,
+    '--deco-y': `${y}%`,
+  } as CSSProperties;
+
   if (item.jenis === 'teks') {
     return {
+      ...vars,
       left: `${x}%`,
       top: `${y}%`,
       transform: `translate(-50%, -50%) rotate(${rot}deg)`,
@@ -89,6 +106,7 @@ function buildDecoStyle(item: DecoItem | undefined, defaultZ = 3): CSSProperties
   }
 
   return {
+    ...vars,
     left: `${x}%`,
     top: `${y}%`,
     transform: `${flip}translate(-50%, -50%) rotate(${rot}deg)`,
@@ -103,22 +121,31 @@ function DecoSprite({
   alt = '',
   defaultZ = 3,
   slot,
+  isMobile = false,
 }: {
   item?: DecoItem;
   className?: string;
   alt?: string;
   defaultZ?: number;
   slot?: string;
+  isMobile?: boolean;
 }) {
-  const style = buildDecoStyle(item, defaultZ);
-  if (!item || !style) return null;
+  const effective = resolveDecoItem(item, isMobile);
+  const style = buildDecoStyle(effective, defaultZ);
+  if (!effective || !style) return null;
+  const hasMobile = isMobile && item?.mobile ? '1' : undefined;
 
-  if (item.jenis === 'teks') {
+  if (effective.jenis === 'teks') {
     const colorCls =
-      item.warna === 'ink' ? 'c-ink' : item.warna === 'paper' ? 'c-paper' : 'c-spot';
+      effective.warna === 'ink' ? 'c-ink' : effective.warna === 'paper' ? 'c-paper' : 'c-spot';
     return (
-      <span className={`deco-badge ${colorCls}`} style={style} data-deco={slot}>
-        {item.teks || 'STIKER'}
+      <span
+        className={`deco-badge ${colorCls}`}
+        style={style}
+        data-deco={slot}
+        data-has-mobile={hasMobile}
+      >
+        {effective.teks || 'STIKER'}
       </span>
     );
   }
@@ -126,11 +153,12 @@ function DecoSprite({
   return (
     <img
       className={className}
-      src={safeUrl(item.gambar)}
+      src={safeUrl(effective.gambar)}
       alt={alt}
       decoding="async"
       style={style}
       data-deco={slot}
+      data-has-mobile={hasMobile}
       onError={(ev) => {
         ev.currentTarget.style.display = 'none';
       }}
@@ -142,15 +170,17 @@ function DecoExtraLayer({
   items,
   section,
   isEditor,
+  isMobile,
 }: {
   items: DecoItem[];
   section: string;
   isEditor: boolean;
+  isMobile: boolean;
 }) {
   return (
     <div className="deco deco-sec" data-deco-sec={section} aria-hidden="true">
       {items.map((it, origIdx) => {
-        if (!it || it.section !== section || it.tampil === false) return null;
+        if (!it || it.section !== section) return null;
         return (
           <DecoSprite
             key={`${section}-extra-${origIdx}`}
@@ -158,6 +188,7 @@ function DecoExtraLayer({
             className="d-extra"
             defaultZ={it.jenis === 'teks' ? 6 : 5}
             slot={isEditor ? `tambahan.${origIdx}` : undefined}
+            isMobile={isMobile}
           />
         );
       })}
@@ -184,6 +215,9 @@ export default function App() {
   const [data, setData] = useState<PortfolioData>(() =>
     normalizePortfolioData(readExternalKonten()),
   );
+  const [isMobileView, setIsMobileView] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 640px)').matches : false,
+  );
   const [editorEpoch, setEditorEpoch] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [modalState, setModalState] = useState<{ idx: number; openShots: boolean } | null>(null);
@@ -194,9 +228,25 @@ export default function App() {
   const popRef = useRef<HTMLDivElement | null>(null);
   const heroRef = useRef<HTMLElement | null>(null);
 
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(max-width: 640px)');
+    const sync = () => setIsMobileView(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    window.addEventListener('resize', sync, { passive: true });
+    return () => {
+      mq.removeEventListener('change', sync);
+      window.removeEventListener('resize', sync);
+    };
+  }, []);
+
   useLayoutEffect(() => {
     window.__PORTO_RENDER = (srcKonten?: Partial<PortfolioData>) => {
       flushSync(() => {
+        if (typeof window !== 'undefined' && window.matchMedia) {
+          setIsMobileView(window.matchMedia('(max-width: 640px)').matches);
+        }
         setData(normalizePortfolioData(srcKonten ?? readExternalKonten()));
         setFailedImgs({});
         setEditorEpoch((n) => n + 1);
@@ -243,12 +293,16 @@ export default function App() {
     };
 
     checkOverflow();
+    const raf = window.requestAnimationFrame(checkOverflow);
     window.addEventListener('resize', checkOverflow, { passive: true });
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(checkOverflow);
     }
-    return () => window.removeEventListener('resize', checkOverflow);
-  }, [games, editorEpoch]);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener('resize', checkOverflow);
+    };
+  }, [games, editorEpoch, isMobileView]);
 
   // Scroll reveal
   useEffect(() => {
@@ -385,7 +439,8 @@ export default function App() {
         }
       : undefined;
 
-  const heroStickerStyle = buildDecoStyle(deko.hero.stiker, 6);
+  const heroStickerResolved = resolveDecoItem(deko.hero.stiker, isMobileView);
+  const heroStickerStyle = buildDecoStyle(heroStickerResolved, 6);
 
   return (
     <div key={isEditor ? editorEpoch : 'live'}>
@@ -468,7 +523,12 @@ export default function App() {
         {/* ======================= PEMBUKA ======================= */}
         <section className="hero" id="atas" ref={heroRef}>
           <div className="wrap">
-            <DecoExtraLayer items={deko.tambahan} section="hero" isEditor={isEditor} />
+            <DecoExtraLayer
+              items={deko.tambahan}
+              section="hero"
+              isEditor={isEditor}
+              isMobile={isMobileView}
+            />
 
             <div className="hero-top">
               <span className="tag solid">
@@ -575,16 +635,18 @@ export default function App() {
                   alt="Maskot utama"
                   defaultZ={4}
                   slot={isEditor ? 'hero.karakter' : undefined}
+                  isMobile={isMobileView}
                 />
 
-                {heroStickerStyle && deko.hero.stiker.gambar && (
+                {heroStickerStyle && heroStickerResolved?.gambar && (
                   <span
                     className="pop-sticker"
                     style={heroStickerStyle}
                     data-deco={isEditor ? 'hero.stiker' : undefined}
+                    data-has-mobile={isMobileView && deko.hero.stiker.mobile ? '1' : undefined}
                   >
                     <img
-                      src={safeUrl(deko.hero.stiker.gambar)}
+                      src={safeUrl(heroStickerResolved.gambar)}
                       alt=""
                       decoding="async"
                       onError={(ev) => {
@@ -602,36 +664,26 @@ export default function App() {
           </div>
         </section>
 
-        {isEditor ? (
-          <div className="strip">
-            <span>
-              <b className="slash">//</b> Portofolio {id.inisial || 'FF'}
-            </span>
-            <span>Build 2026 · {id.lokasi}</span>
-            <span>Indie / Solo Dev</span>
+        <div className="strip strip-ticker" aria-label="Info portofolio">
+          <div className="strip-track">
+            {[0, 1].map((dup) => (
+              <div key={dup} className="strip-group" aria-hidden={dup === 1}>
+                <span>
+                  <b className="slash">//</b> {p.label || 'Portofolio'} {id.inisial || 'FF'}
+                </span>
+                <span className="slash">◆</span>
+                <span>Build 2026 · {id.lokasi}</span>
+                <span className="slash">◆</span>
+                <span>Indie / Solo Dev</span>
+                <span className="slash">◆</span>
+                <span>{games.length} Karya Game</span>
+                <span className="slash">◆</span>
+                <span>Satu orang · satu mesin · nol tim</span>
+                <span className="slash">◆</span>
+              </div>
+            ))}
           </div>
-        ) : (
-          <div className="strip strip-ticker" aria-label="Info portofolio">
-            <div className="strip-track">
-              {[0, 1].map((dup) => (
-                <div key={dup} className="strip-group" aria-hidden={dup === 1}>
-                  <span>
-                    <b className="slash">//</b> {p.label || 'Portofolio'} {id.inisial || 'FF'}
-                  </span>
-                  <span className="slash">◆</span>
-                  <span>Build 2026 · {id.lokasi}</span>
-                  <span className="slash">◆</span>
-                  <span>Indie / Solo Dev</span>
-                  <span className="slash">◆</span>
-                  <span>{games.length} Karya Game</span>
-                  <span className="slash">◆</span>
-                  <span>Satu orang · satu mesin · nol tim</span>
-                  <span className="slash">◆</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+        </div>
 
         {data.statistik.length > 0 && (
           <div className="strip strip-stats">
@@ -663,10 +715,16 @@ export default function App() {
                 className="d-game"
                 defaultZ={3}
                 slot={isEditor ? 'game' : undefined}
+                isMobile={isMobileView}
               />
             </div>
 
-            <DecoExtraLayer items={deko.tambahan} section="game" isEditor={isEditor} />
+            <DecoExtraLayer
+              items={deko.tambahan}
+              section="game"
+              isEditor={isEditor}
+              isMobile={isMobileView}
+            />
 
             <div className="sec-head reveal">
               <div>
@@ -783,11 +841,17 @@ export default function App() {
                         >
                           {g.deskripsi}
                         </p>
-                        {overflowMap[i] && !isEditor && (
+                        {overflowMap[i] && (
                           <button
                             type="button"
                             className="game-more"
-                            onClick={() => setModalState({ idx: i, openShots: false })}
+                            tabIndex={isEditor ? -1 : undefined}
+                            aria-disabled={isEditor || undefined}
+                            onClick={
+                              !isEditor
+                                ? () => setModalState({ idx: i, openShots: false })
+                                : undefined
+                            }
                           >
                             + Baca selengkapnya
                           </button>
@@ -848,7 +912,12 @@ export default function App() {
         {/* ======================= TENTANG ======================= */}
         <section className="about" id="tentang">
           <div className="wrap">
-            <DecoExtraLayer items={deko.tambahan} section="tentang" isEditor={isEditor} />
+            <DecoExtraLayer
+              items={deko.tambahan}
+              section="tentang"
+              isEditor={isEditor}
+              isMobile={isMobileView}
+            />
 
             <div className="about-panel reveal">
               <span className="p-tag">Foto Studio</span>
@@ -865,12 +934,12 @@ export default function App() {
                   onError={() => markImgFailed('about-photo')}
                 />
               ) : !t.gambar &&
-                deko.tentang.tampil !== false &&
-                deko.tentang.gambar &&
+                (resolveDecoItem(deko.tentang, isMobileView)?.tampil !== false) &&
+                resolveDecoItem(deko.tentang, isMobileView)?.gambar &&
                 !failedImgs['about-mascot'] ? (
                 <img
                   className="pic-img is-png"
-                  src={safeUrl(deko.tentang.gambar)}
+                  src={safeUrl(resolveDecoItem(deko.tentang, isMobileView)?.gambar)}
                   alt="Maskot"
                   loading="lazy"
                   decoding="async"
@@ -878,7 +947,7 @@ export default function App() {
                   data-deco={isEditor ? 'tentang' : undefined}
                   onError={() => markImgFailed('about-mascot')}
                 />
-              ) : !t.gambar && deko.tentang.tampil === false ? (
+              ) : !t.gambar && resolveDecoItem(deko.tentang, isMobileView)?.tampil === false ? (
                 <div className="geo">
                   <i />
                   <b>{id.inisial || 'FF'}</b>
@@ -930,10 +999,16 @@ export default function App() {
                   className="d-galeri"
                   defaultZ={3}
                   slot={isEditor ? 'galeri' : undefined}
+                  isMobile={isMobileView}
                 />
               </div>
 
-              <DecoExtraLayer items={deko.tambahan} section="galeri" isEditor={isEditor} />
+              <DecoExtraLayer
+                items={deko.tambahan}
+                section="galeri"
+                isEditor={isEditor}
+                isMobile={isMobileView}
+              />
 
               <div className="sec-head reveal">
                 <div>
@@ -1004,11 +1079,17 @@ export default function App() {
                   className={idx === 0 ? 'd-kontak' : 'd-trembling'}
                   defaultZ={3}
                   slot={isEditor ? `kontak.${idx}` : undefined}
+                  isMobile={isMobileView}
                 />
               ))}
             </div>
 
-            <DecoExtraLayer items={deko.tambahan} section="kontak" isEditor={isEditor} />
+            <DecoExtraLayer
+              items={deko.tambahan}
+              section="kontak"
+              isEditor={isEditor}
+              isMobile={isMobileView}
+            />
 
             <div className="contact-panel reveal">
               <div className="contact-main">

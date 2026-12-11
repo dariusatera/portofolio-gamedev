@@ -2037,6 +2037,27 @@ html.is-editor .game-desc:focus {
   overflow: visible;
 }
 
+html.is-editor .game-more {
+  pointer-events: none;
+}
+
+html.is-editor .strip-track {
+  animation: none;
+}
+
+html.is-mobile-canvas,
+html.is-mobile-canvas body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html.is-mobile-canvas::-webkit-scrollbar,
+html.is-mobile-canvas body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 /* ---------- reveal ---------- */
 .js-ready .reveal {
   opacity: 0;
@@ -2314,7 +2335,7 @@ html.is-editor .game-desc:focus {
     left: -4%;
   }
 
-  .pop-sticker {
+  .pop-sticker:not([data-has-mobile="1"]) {
     max-width: 28% !important;
   }
 
@@ -2346,11 +2367,23 @@ html.is-editor .game-desc:focus {
     border-bottom: 4px solid var(--ink);
   }
 
-  /* Skala proporsional untuk stiker/dekorasi di layar tablet/mobile agar tetap tampil tanpa menutupi konten */
-  .deco img,
-  .deco-sec img {
-    max-width: 26vw;
-    max-height: 112px;
+  /* Skala & batas aman stiker/dekorasi di layar tablet/mobile agar tetap menempel di sudut kartu tanpa terpotong tepi layar */
+  .deco,
+  .deco-sec {
+    inset: 0;
+  }
+
+  .deco img:not([data-has-mobile="1"]),
+  .deco-sec img:not([data-has-mobile="1"]),
+  .deco .deco-badge:not([data-has-mobile="1"]),
+  .deco-sec .deco-badge:not([data-has-mobile="1"]) {
+    left: clamp(5%, var(--deco-x, 50%), 95%) !important;
+  }
+
+  .deco img:not([data-has-mobile="1"]),
+  .deco-sec img:not([data-has-mobile="1"]) {
+    max-width: 22vw;
+    max-height: 92px;
     width: auto !important;
     height: auto !important;
   }
@@ -2398,6 +2431,18 @@ html.is-editor .game-desc:focus {
 
   .sec {
     padding: 44px 0;
+  }
+
+  #game.sec {
+    padding-bottom: 52px;
+  }
+
+  #game .game:last-of-type {
+    margin-bottom: 0;
+  }
+
+  #game .sec-head .h2 {
+    padding-right: 54px;
   }
 
   #galeri {
@@ -2488,13 +2533,25 @@ html.is-editor .game-desc:focus {
     font-size: 6px;
   }
 
-  .deco img,
-  .deco-sec img {
-    max-width: 24vw;
-    max-height: 84px;
+  .deco,
+  .deco-sec {
+    inset: 0;
   }
 
-  .deco-badge {
+  .deco img:not([data-has-mobile="1"]),
+  .deco-sec img:not([data-has-mobile="1"]),
+  .deco .deco-badge:not([data-has-mobile="1"]),
+  .deco-sec .deco-badge:not([data-has-mobile="1"]) {
+    left: clamp(6%, var(--deco-x, 50%), 94%) !important;
+  }
+
+  .deco img:not([data-has-mobile="1"]),
+  .deco-sec img:not([data-has-mobile="1"]) {
+    max-width: 18vw;
+    max-height: 66px;
+  }
+
+  .deco-badge:not([data-has-mobile="1"]) {
     font-size: clamp(11px, 3.4vw, 16px) !important;
     padding: 4px 9px;
   }

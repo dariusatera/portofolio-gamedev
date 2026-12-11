@@ -23,6 +23,18 @@ export interface GameItem {
   screenshots?: ScreenshotItem[];
 }
 
+export interface DecoMobileOverride {
+  x?: number;
+  y?: number;
+  tinggi?: string;
+  lebar?: string;
+  ukuran?: string;
+  rotasi?: number;
+  flip?: boolean;
+  z?: number;
+  tampil?: boolean;
+}
+
 export interface DecoItem {
   gambar?: string;
   x: number;
@@ -38,6 +50,7 @@ export interface DecoItem {
   teks?: string;
   warna?: 'spot' | 'ink' | 'paper';
   ukuran?: string;
+  mobile?: DecoMobileOverride;
 }
 
 export interface PortfolioData {
@@ -90,6 +103,7 @@ export interface PortfolioData {
     tentang: {
       gambar: string;
       tampil?: boolean;
+      mobile?: DecoMobileOverride;
     };
     galeri: DecoItem;
     kontak: DecoItem[];

@@ -45,11 +45,15 @@
     resetAllBtn: document.getElementById("resetAllBtn"),
 
     insEmpty: document.getElementById("insEmpty"),
+    emptyMobileBanner: document.getElementById("emptyMobileBanner"),
+    mobileHiddenWrap: document.getElementById("mobileHiddenWrap"),
+    mobileHiddenList: document.getElementById("mobileHiddenList"),
     insDeco: document.getElementById("insDeco"),
     insText: document.getElementById("insText"),
 
     insDecoTag: document.getElementById("insDecoTag"),
     insDecoTitle: document.getElementById("insDecoTitle"),
+    insMobileBanner: document.getElementById("insMobileBanner"),
     insDecoTextWrap: document.getElementById("insDecoTextWrap"),
     insBadgeText: document.getElementById("insBadgeText"),
     insDecoColorWrap: document.getElementById("insDecoColorWrap"),
@@ -78,6 +82,9 @@
     insPresets: document.getElementById("insPresets"),
     insUploadBtn: document.getElementById("insUploadBtn"),
     insFileInput: document.getElementById("insFileInput"),
+    insMobileWrap: document.getElementById("insMobileWrap"),
+    insMobileTampil: document.getElementById("insMobileTampil"),
+    insResetMobileBtn: document.getElementById("insResetMobileBtn"),
     insDeleteBtn: document.getElementById("insDeleteBtn"),
 
     insTextPath: document.getElementById("insTextPath"),
@@ -186,6 +193,11 @@
   var redoStack = [];
   var selected = null; /* { kind: "deco", slot } | { kind: "text", path } */
   var sliderBefore = null;
+  var vpMode = "desktop";
+
+  function isMobileEdit() {
+    return vpMode === "mobile" || vpMode === "mobile360";
+  }
 
   function simpanDraft() {
     try {
@@ -299,16 +311,98 @@
     return z + " · Depan konten";
   }
 
-  function maksZSemua() {
+  function semuaSlotDeco() {
     var d = state.dekorasi;
-    var list = [
-      ambilZ("hero.karakter", d.hero.karakter),
-      ambilZ("hero.stiker", d.hero.stiker),
-      ambilZ("game", d.game),
-      ambilZ("galeri", d.galeri),
+    var out = [
+      { slot: "hero.karakter", it: d.hero.karakter },
+      { slot: "hero.stiker", it: d.hero.stiker },
+      { slot: "game", it: d.game },
+      { slot: "tentang", it: d.tentang },
+      { slot: "galeri", it: d.galeri },
     ];
-    d.kontak.forEach(function (it, i) { list.push(ambilZ("kontak." + i, it)); });
-    d.tambahan.forEach(function (it, i) { list.push(ambilZ("tambahan." + i, it)); });
+    d.kontak.forEach(function (it, i) { out.push({ slot: "kontak." + i, it: it }); });
+    d.tambahan.forEach(function (it, i) { out.push({ slot: "tambahan." + i, it: it }); });
+    return out;
+  }
+
+  function bacaDecoAktif(slot) {
+    var it = ambilDeco(slot);
+    if (!it) return null;
+    if (isMobileEdit() && it.mobile && typeof it.mobile === "object") {
+      return Object.assign({}, it, it.mobile);
+    }
+    return it;
+  }
+
+  function ukuranVisualMobileSaatIni(slot, it) {
+    var d = docFrame();
+    var w = winFrame();
+    var node = d && d.querySelector('[data-deco="' + slot + '"]');
+    if (!node) {
+      if (it.jenis === "teks") return it.ukuran || "16px";
+      return it.lebar || it.tinggi || "66px";
+    }
+    if (it.jenis === "teks") {
+      var fs = w && w.getComputedStyle ? parseFloat(w.getComputedStyle(node).fontSize) : 16;
+      return Math.max(12, Math.round(fs || 16)) + "px";
+    }
+    var r = node.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) {
+      if (it.lebar) {
+        if (/%$/.test(String(it.lebar))) {
+          var wadah = cariWadah(node);
+          var wr = wadah ? wadah.getBoundingClientRect() : { width: 390 };
+          return Math.max(5, Math.round((r.width / (wr.width || 390)) * 100)) + "%";
+        }
+        return Math.max(24, Math.round(r.width)) + "px";
+      }
+      return Math.max(24, Math.round(r.height)) + "px";
+    }
+    return it.lebar || it.tinggi || "66px";
+  }
+
+  function pastikanMobile(it, slot) {
+    if (!it.mobile || typeof it.mobile !== "object") {
+      var sz = ukuranVisualMobileSaatIni(slot, it);
+      var baseX = it.x == null ? 50 : Number(it.x);
+      if (slot !== "hero.karakter" && slot !== "hero.stiker" && slot !== "tentang") {
+        baseX = Math.max(6, Math.min(94, baseX));
+      }
+      var mob = {
+        x: baseX,
+        y: it.y == null ? 50 : Number(it.y),
+        rotasi: it.rotasi == null ? 0 : Number(it.rotasi),
+        z: ambilZ(slot, it),
+        tampil: it.tampil !== false,
+      };
+      if (it.jenis === "teks") {
+        mob.ukuran = sz;
+      } else if (it.lebar) {
+        mob.lebar = sz;
+      } else {
+        mob.tinggi = sz;
+      }
+      if (it.flip) mob.flip = true;
+      it.mobile = mob;
+    }
+    return it.mobile;
+  }
+
+  function ambilTargetEdit(slot, createMobile) {
+    var it = ambilDeco(slot);
+    if (!it) return null;
+    if (isMobileEdit()) {
+      if (createMobile || (it.mobile && typeof it.mobile === "object")) {
+        return pastikanMobile(it, slot);
+      }
+    }
+    return it;
+  }
+
+  function maksZSemua() {
+    var list = semuaSlotDeco().map(function (entry) {
+      return ambilZ(entry.slot, bacaDecoAktif(entry.slot));
+    });
     return Math.max.apply(null, list);
   }
 
@@ -407,10 +501,17 @@
     return true;
   }
 
+  function sinkronKelasKanvas() {
+    var d = docFrame();
+    if (!d || !d.documentElement) return;
+    d.documentElement.classList.toggle("is-mobile-canvas", isMobileEdit());
+  }
+
   function renderKanvas() {
     var w = winFrame();
     var d = docFrame();
     if (!w || !d || typeof w.__PORTO_RENDER !== "function") return;
+    sinkronKelasKanvas();
     var scrollY = w.scrollY || d.documentElement.scrollTop || 0;
     w.__PORTO_RENDER(state);
     w.scrollTo(0, scrollY);
@@ -470,14 +571,19 @@
     if (!selected || selected.kind !== "deco") return;
     var d = docFrame();
     var node = d && d.querySelector('[data-deco="' + selected.slot + '"]');
-    var it = ambilDeco(selected.slot);
-    if (!node || !it) return;
+    var baseIt = ambilDeco(selected.slot);
+    if (!node || !baseIt) return;
+
+    var target = ambilTargetEdit(selected.slot, true);
+    var eff = bacaDecoAktif(selected.slot) || baseIt;
+    if (isMobileEdit()) node.setAttribute("data-has-mobile", "1");
 
     var r = node.getBoundingClientRect();
-    var useWidth = !!it.lebar;
-    var rawVal = it.jenis === "teks" ? (it.ukuran || "22px") : (useWidth ? it.lebar : (it.tinggi || "120px"));
+    var isTeks = baseIt.jenis === "teks";
+    var useWidth = !isTeks && !!eff.lebar;
+    var rawVal = isTeks ? (eff.ukuran || "22px") : (useWidth ? eff.lebar : (eff.tinggi || "120px"));
     var isPct = /%$/.test(String(rawVal));
-    var num = parseFloat(rawVal) || (it.jenis === "teks" ? 22 : 120);
+    var num = parseFloat(rawVal) || (isTeks ? 22 : 120);
     var wadah = cariWadah(node);
     var wr = wadah ? wadah.getBoundingClientRect() : { width: 800, height: 600 };
 
@@ -485,7 +591,8 @@
       mode: "resize",
       slot: selected.slot,
       node: node,
-      it: it,
+      it: target,
+      isTeks: isTeks,
       before: klon(state),
       startX: ev.clientX,
       startY: ev.clientY,
@@ -539,22 +646,25 @@
         perbaruiInspector();
 
         if (slot === "tentang") return;
-        var it = ambilDeco(slot);
+        var baseIt = ambilDeco(slot);
         var wadah = cariWadah(decoEl);
-        if (!it || !wadah) return;
+        if (!baseIt || !wadah) return;
 
+        var target = ambilTargetEdit(slot, true);
+        if (isMobileEdit()) decoEl.setAttribute("data-has-mobile", "1");
         var wr = wadah.getBoundingClientRect();
         drag = {
           mode: "move",
           slot: slot,
-          isTambahan: /^tambahan\.\d+$/.test(slot),
+          isTambahan: !isMobileEdit() && /^tambahan\.\d+$/.test(slot),
           node: decoEl,
-          it: it,
+          it: target,
+          isTeks: baseIt.jenis === "teks",
           before: klon(state),
           startX: ev.clientX,
           startY: ev.clientY,
-          origX: Number(it.x == null ? 50 : it.x),
-          origY: Number(it.y == null ? 50 : it.y),
+          origX: Number(target.x == null ? 50 : target.x),
+          origY: Number(target.y == null ? 50 : target.y),
           wr: wr,
         };
         return;
@@ -668,7 +778,7 @@
       } else if (drag.mode === "resize") {
         var delta = Math.max(dx, dy);
         var nilai;
-        if (drag.it.jenis === "teks") {
+        if (drag.isTeks) {
           var pxTeks = Math.max(12, Math.min(96, Math.round(drag.startNum + delta * 0.25)));
           nilai = pxTeks + "px";
           drag.it.ukuran = nilai;
@@ -742,14 +852,38 @@
     });
   }
 
+  function perbaruiDaftarHiddenMobile() {
+    if (!el.mobileHiddenWrap || !el.mobileHiddenList) return;
+    if (!isMobileEdit()) {
+      el.mobileHiddenWrap.hidden = true;
+      el.mobileHiddenList.innerHTML = "";
+      return;
+    }
+    var hiddenList = semuaSlotDeco().filter(function (entry) {
+      return entry.it && entry.it.tampil !== false && entry.it.mobile && entry.it.mobile.tampil === false;
+    });
+    if (!hiddenList.length) {
+      el.mobileHiddenWrap.hidden = true;
+      el.mobileHiddenList.innerHTML = "";
+      return;
+    }
+    el.mobileHiddenWrap.hidden = false;
+    el.mobileHiddenList.innerHTML = hiddenList.map(function (entry) {
+      return '<div class="ed-hidden-item"><span>' + namaSlot(entry.slot) + '</span>' +
+        '<button type="button" class="ed-btn" data-show-mobile="' + entry.slot + '">Tampilkan</button></div>';
+    }).join("");
+  }
+
   function perbaruiInspector() {
     el.optGhost.checked = state.dekorasi.hero.ghost !== false;
     el.delBtn.disabled = !selected || selected.kind !== "deco";
+    if (el.emptyMobileBanner) el.emptyMobileBanner.hidden = !isMobileEdit();
 
     if (!selected) {
       el.insEmpty.hidden = false;
       el.insDeco.hidden = true;
       el.insText.hidden = true;
+      perbaruiDaftarHiddenMobile();
       return;
     }
 
@@ -770,6 +904,7 @@
       perbaruiInspector();
       return;
     }
+    var eff = bacaDecoAktif(selected.slot) || it;
 
     el.insEmpty.hidden = true;
     el.insText.hidden = true;
@@ -781,12 +916,18 @@
 
     el.insDecoTag.textContent = isTeksBadge ? "Stiker Teks" : isTentang ? "Maskot Panel" : "Stiker / Maskot";
     el.insDecoTitle.textContent = namaSlot(selected.slot);
+    if (el.insMobileBanner) el.insMobileBanner.hidden = !isMobileEdit();
+    if (el.insMobileWrap) el.insMobileWrap.hidden = !isMobileEdit();
+    if (el.insMobileTampil) el.insMobileTampil.checked = eff.tampil !== false;
+    if (el.insResetMobileBtn) el.insResetMobileBtn.hidden = !(isMobileEdit() && it.mobile);
+
     el.insDecoPosWrap.hidden = isTentang;
-    el.insSectionWrap.hidden = !isTambahan;
+    el.insSectionWrap.hidden = !isTambahan || isMobileEdit();
     el.insImgWrap.hidden = isTeksBadge;
     el.insDecoTextWrap.hidden = !isTeksBadge;
     el.insDecoColorWrap.hidden = !isTeksBadge;
     el.insFlipWrap.hidden = isTeksBadge;
+    el.insDeleteBtn.textContent = isMobileEdit() ? "Sembunyikan di HP" : "Hapus Elemen Ini";
 
     if (isTambahan) {
       el.insSection.value = it.section || "hero";
@@ -798,11 +939,11 @@
     }
 
     if (!isTentang) {
-      var x = Number(it.x == null ? 50 : it.x);
-      var y = Number(it.y == null ? 50 : it.y);
-      var rot = Number(it.rotasi == null ? 0 : it.rotasi);
-      var z = ambilZ(selected.slot, it);
-      var sz = isTeksBadge ? (it.ukuran || "22px") : (it.lebar || it.tinggi || "120px");
+      var x = Number(eff.x == null ? 50 : eff.x);
+      var y = Number(eff.y == null ? 50 : eff.y);
+      var rot = Number(eff.rotasi == null ? 0 : eff.rotasi);
+      var z = ambilZ(selected.slot, eff);
+      var sz = isTeksBadge ? (eff.ukuran || "22px") : (eff.lebar || eff.tinggi || "120px");
       el.insX.value = Math.max(-50, Math.min(150, x));
       el.insY.value = Math.max(-50, Math.min(150, y));
       el.insXVal.textContent = x + "%";
@@ -813,7 +954,7 @@
       el.insZVal.textContent = labelLapisan(z);
       el.insSize.value = sz;
       el.insSizeRange.value = parseFloat(sz) || 120;
-      el.insFlip.checked = !!it.flip;
+      el.insFlip.checked = !!eff.flip;
     }
   }
 
@@ -844,50 +985,55 @@
   }
 
   ikatSlider(el.insX, function () {
-    var it = selected && ambilDeco(selected.slot);
-    if (!it) return;
-    it.x = Number(el.insX.value);
-    el.insXVal.textContent = it.x + "%";
+    var target = selected && ambilTargetEdit(selected.slot, true);
+    if (!target) return;
+    target.x = Number(el.insX.value);
+    el.insXVal.textContent = target.x + "%";
   });
 
   ikatSlider(el.insY, function () {
-    var it = selected && ambilDeco(selected.slot);
-    if (!it) return;
-    it.y = Number(el.insY.value);
-    el.insYVal.textContent = it.y + "%";
+    var target = selected && ambilTargetEdit(selected.slot, true);
+    if (!target) return;
+    target.y = Number(el.insY.value);
+    el.insYVal.textContent = target.y + "%";
   });
 
   ikatSlider(el.insRot, function () {
-    var it = selected && ambilDeco(selected.slot);
-    if (!it) return;
-    it.rotasi = Number(el.insRot.value);
-    el.insRotVal.textContent = it.rotasi + "°";
+    var target = selected && ambilTargetEdit(selected.slot, true);
+    if (!target) return;
+    target.rotasi = Number(el.insRot.value);
+    el.insRotVal.textContent = target.rotasi + "°";
   });
 
   ikatSlider(el.insSizeRange, function () {
-    var it = selected && ambilDeco(selected.slot);
-    if (!it) return;
+    var baseIt = selected && ambilDeco(selected.slot);
+    var eff = selected && bacaDecoAktif(selected.slot);
+    var target = selected && ambilTargetEdit(selected.slot, true);
+    if (!baseIt || !eff || !target) return;
     var cur = String(el.insSize.value || "120px").trim();
     var unit = /%$/.test(cur) ? "%" : "px";
     var val = el.insSizeRange.value + unit;
     el.insSize.value = val;
-    if (it.jenis === "teks") it.ukuran = val;
-    else if (it.lebar) it.lebar = val;
-    else it.tinggi = val;
+    if (baseIt.jenis === "teks") target.ukuran = val;
+    else if (eff.lebar) target.lebar = val;
+    else target.tinggi = val;
   });
 
   el.insSize.addEventListener("change", function () {
-    var it = selected && ambilDeco(selected.slot);
-    if (!it) return;
+    var baseIt = selected && ambilDeco(selected.slot);
+    var eff = selected && bacaDecoAktif(selected.slot);
+    var target = selected && ambilTargetEdit(selected.slot, true);
+    if (!baseIt || !eff || !target) return;
     var before = klon(state);
     var v = (el.insSize.value || "").trim() || "120px";
     if (/^\d+(\.\d+)?$/.test(v)) v += "px";
     el.insSize.value = v;
-    if (it.jenis === "teks") it.ukuran = v;
-    else if (it.lebar) it.lebar = v;
-    else it.tinggi = v;
+    if (baseIt.jenis === "teks") target.ukuran = v;
+    else if (eff.lebar) target.lebar = v;
+    else target.tinggi = v;
     catatUndo(before);
     renderKanvas();
+    perbaruiInspector();
   });
 
   el.insSection.addEventListener("change", function () {
@@ -904,20 +1050,21 @@
   });
 
   ikatSlider(el.insZ, function () {
-    var it = selected && ambilDeco(selected.slot);
-    if (!it) return;
-    it.z = Number(el.insZ.value);
-    el.insZVal.textContent = labelLapisan(it.z);
+    var target = selected && ambilTargetEdit(selected.slot, true);
+    if (!target) return;
+    target.z = Number(el.insZ.value);
+    el.insZVal.textContent = labelLapisan(target.z);
   });
 
   function aturLapisan(fnHitung) {
     if (!selected || selected.kind !== "deco") return;
-    var it = ambilDeco(selected.slot);
-    if (!it) return;
+    var eff = bacaDecoAktif(selected.slot);
+    var target = ambilTargetEdit(selected.slot, true);
+    if (!eff || !target) return;
     var before = klon(state);
-    var cur = ambilZ(selected.slot, it);
+    var cur = ambilZ(selected.slot, eff);
     var baru = Math.max(0, Math.min(30, fnHitung(cur)));
-    it.z = baru;
+    target.z = baru;
     catatUndo(before);
     renderKanvas();
     perbaruiInspector();
@@ -938,13 +1085,56 @@
   });
 
   el.insFlip.addEventListener("change", function () {
-    var it = selected && ambilDeco(selected.slot);
-    if (!it) return;
+    var target = selected && ambilTargetEdit(selected.slot, true);
+    if (!target) return;
     var before = klon(state);
-    it.flip = el.insFlip.checked;
+    target.flip = el.insFlip.checked;
     catatUndo(before);
     renderKanvas();
+    perbaruiInspector();
   });
+
+  if (el.insMobileTampil) {
+    el.insMobileTampil.addEventListener("change", function () {
+      var target = selected && ambilTargetEdit(selected.slot, true);
+      if (!target) return;
+      var before = klon(state);
+      target.tampil = el.insMobileTampil.checked;
+      catatUndo(before);
+      renderKanvas();
+      perbaruiInspector();
+    });
+  }
+
+  if (el.insResetMobileBtn) {
+    el.insResetMobileBtn.addEventListener("click", function () {
+      var it = selected && ambilDeco(selected.slot);
+      if (!it || !it.mobile) return;
+      var before = klon(state);
+      delete it.mobile;
+      catatUndo(before);
+      renderKanvas();
+      perbaruiInspector();
+      setStatus("Posisi Portrait HP disamakan kembali dengan Desktop.", "ok");
+    });
+  }
+
+  if (el.mobileHiddenList) {
+    el.mobileHiddenList.addEventListener("click", function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest("[data-show-mobile]") : null;
+      if (!btn) return;
+      var slot = btn.getAttribute("data-show-mobile");
+      var it = ambilDeco(slot);
+      if (!it || !it.mobile) return;
+      var before = klon(state);
+      it.mobile.tampil = true;
+      selected = { kind: "deco", slot: slot };
+      catatUndo(before);
+      renderKanvas();
+      perbaruiInspector();
+      setStatus("Elemen ditampilkan kembali di Portrait HP.", "ok");
+    });
+  }
 
   el.insBadgeText.addEventListener("input", function () {
     var it = selected && ambilDeco(selected.slot);
@@ -1070,6 +1260,20 @@
     var slot = selected.slot;
     var before = klon(state);
 
+    if (isMobileEdit()) {
+      var targetIt = ambilDeco(slot);
+      if (targetIt) {
+        var mob = pastikanMobile(targetIt, slot);
+        mob.tampil = false;
+      }
+      selected = null;
+      catatUndo(before);
+      renderKanvas();
+      perbaruiInspector();
+      setStatus("Disembunyikan di mode Portrait HP (Desktop tetap aman). Tekan Undo untuk kembalikan.", "ok");
+      return;
+    }
+
     var mt = /^tambahan\.(\d+)$/.exec(slot);
     var mk = /^kontak\.(\d+)$/.exec(slot);
     if (mt) {
@@ -1141,6 +1345,17 @@
     var pos = posisiTengahLayarUntukSection(item.section);
     item.x = pos.x;
     item.y = pos.y;
+    if (isMobileEdit()) {
+      item.mobile = {
+        x: pos.x,
+        y: pos.y,
+        rotasi: item.rotasi || 0,
+        z: item.z || 5,
+        tampil: true,
+      };
+      if (item.jenis === "teks") item.mobile.ukuran = "16px";
+      else item.mobile.tinggi = "72px";
+    }
     var before = klon(state);
     state.dekorasi.tambahan.push(item);
     var idx = state.dekorasi.tambahan.length - 1;
@@ -1254,8 +1469,6 @@
     });
   });
 
-  var vpMode = "desktop";
-
   function aturSkalaKanvas() {
     if (!el.canvasWrap || !el.canvasStage) return;
     var cw = el.canvasWrap.clientWidth || 0;
@@ -1264,6 +1477,7 @@
     var availW = cw - 28;
     var availH = ch - 28;
 
+    sinkronKelasKanvas();
     if (vpMode === "full") {
       el.canvasStage.style.width = "100%";
       el.canvasStage.style.height = "100%";
@@ -1274,7 +1488,7 @@
       return;
     }
 
-    var targetW = vpMode === "mobile" ? 390 : 1280;
+    var targetW = vpMode === "mobile" ? 390 : vpMode === "mobile360" ? 360 : 1280;
     var scale = Math.min(1, availW / targetW);
     var stageW = Math.round(targetW * scale);
     var frameH = Math.max(200, Math.round(availH / scale));
@@ -1296,11 +1510,12 @@
         b.classList.toggle("is-active", b === btn);
       });
       aturSkalaKanvas();
-      if (selected && selected.kind === "deco" && selected.slot !== "tentang") {
-        var d = docFrame();
-        var node = d && d.querySelector('[data-deco="' + selected.slot + '"]');
-        if (node) posisikanHandle(node);
-      }
+      renderKanvas();
+      perbaruiInspector();
+      window.setTimeout(function () {
+        renderKanvas();
+        perbaruiInspector();
+      }, 60);
     });
   });
 

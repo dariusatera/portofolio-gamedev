@@ -6,9 +6,5 @@ coverage/
 *.log
 .env*
 !.env.example
-
-.vercel
-.env*
-
-# AI Studio local artifacts
+.vercel/
 .aistudio/

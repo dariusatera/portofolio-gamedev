@@ -55,6 +55,7 @@
         <button type="button" class="ed-jump is-active" data-vp="desktop">Desktop 1280px</button>
         <button type="button" class="ed-jump" data-vp="full">Penuh</button>
         <button type="button" class="ed-jump" data-vp="mobile">HP 390px</button>
+        <button type="button" class="ed-jump" data-vp="mobile360">HP 360px</button>
         <span class="ed-vp-zoom" id="vpZoomLabel"></span>
       </div>
       <p class="ed-status" id="editSaveStatus" role="status" aria-live="polite">
@@ -74,6 +75,10 @@
         <!-- Tidak ada pilihan -->
         <section id="insEmpty">
           <h2 class="ed-sec-title">Editor Kanvas</h2>
+          <div class="ed-mode-banner" id="emptyMobileBanner" hidden>
+            <strong>Mode Portrait HP Aktif</strong>
+            Geser, ubah ukuran, rotasi, atau sembunyikan stiker di sini khusus untuk tampilan HP. Layout Desktop tidak ikut berubah.
+          </div>
           <ul class="ed-tips">
             <li><strong>Edit teks:</strong> klik langsung teks mana saja di halaman (judul, subjudul, paragraf, nama, tombol, footer).</li>
             <li><strong>Geser elemen:</strong> klik lalu seret maskot, stiker, atau badge ke mana saja.</li>
@@ -81,6 +86,11 @@
             <li><strong>Tambah stiker / badge:</strong> klik <em>+ Tambah Stiker / Elemen</em> di atas.</li>
             <li><strong>Hapus elemen:</strong> klik elemen lalu tekan tombol <code>Delete</code> atau <em>Hapus</em>.</li>
           </ul>
+
+          <div class="ed-field" id="mobileHiddenWrap" hidden>
+            <label>Disembunyikan di Portrait HP</label>
+            <div id="mobileHiddenList" class="ed-hidden-list"></div>
+          </div>
 
           <hr class="ed-divider" />
 
@@ -104,6 +114,10 @@
         <section id="insDeco" hidden>
           <span class="ed-badge" id="insDecoTag">Stiker</span>
           <h2 class="ed-sec-title" id="insDecoTitle">Elemen Terpilih</h2>
+          <div class="ed-mode-banner" id="insMobileBanner" hidden>
+            <strong>Mode Portrait HP</strong>
+            Perubahan posisi, ukuran, rotasi, dan lapisan di sini hanya berlaku di HP.
+          </div>
 
           <div id="insDecoTextWrap" class="ed-field" hidden>
             <label for="insBadgeText">Teks Stiker</label>
@@ -183,6 +197,14 @@
               <button type="button" class="ed-btn" id="insUploadBtn" style="width:100%">Upload Gambar Sendiri…</button>
               <input type="file" id="insFileInput" accept="image/*" hidden />
             </div>
+          </div>
+
+          <div id="insMobileWrap" class="ed-field" hidden>
+            <label class="ed-check" style="margin-bottom:8px;">
+              <input type="checkbox" id="insMobileTampil" checked />
+              <span>Tampil di Portrait HP</span>
+            </label>
+            <button type="button" class="ed-btn" id="insResetMobileBtn" style="width:100%" hidden>Samakan dengan Desktop</button>
           </div>
 
           <button type="button" class="ed-btn is-danger" id="insDeleteBtn" style="width:100%">Hapus Elemen Ini</button>
