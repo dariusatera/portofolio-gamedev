@@ -204,7 +204,7 @@ export const portfolioData: PortfolioData = {
   tentang: {
     label: 'Tentang',
     judul: 'Siapa yang membuat ini',
-    gambar: '',
+    gambar: 'assets/foto-firmas.webp',
     paragraf: [
       'Halo, saya Firmas Ferdiasnya — seorang individu, bukan studio. Semua game di halaman ini saya kerjakan sendiri: mulai dari ide, desain level, pemrograman gameplay, UI, sampai audio.',
       'Saat ini saya menempuh studi Teknik Informatika di Universitas Negeri Surabaya (UNESA). Membuat game adalah cara saya menerapkan hal-hal yang saya pelajari di kelas ke dalam proyek nyata yang bisa dimainkan orang lain.',

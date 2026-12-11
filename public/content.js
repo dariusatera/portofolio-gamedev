@@ -143,7 +143,7 @@ const konten = {
   tentang: {
     label: "Tentang",
     judul: "Siapa yang membuat ini",
-    gambar: "",
+    gambar: "assets/foto-firmas.webp",
     paragraf: [
       "Halo, saya Firmas Ferdiasnya — seorang individu, bukan studio. Semua game di halaman ini saya kerjakan sendiri: mulai dari ide, desain level, pemrograman gameplay, UI, sampai audio.",
       "Saat ini saya menempuh studi Teknik Informatika di Universitas Negeri Surabaya (UNESA). Membuat game adalah cara saya menerapkan hal-hal yang saya pelajari di kelas ke dalam proyek nyata yang bisa dimainkan orang lain.",
@@ -270,12 +270,12 @@ const konten = {
         z: 7,
         tampil: true,
         mobile: {
-          x: 84.6,
-          y: 4.4,
+          x: 84.1,
+          y: 4,
           rotasi: 0,
           z: 7,
           tampil: true,
-          tinggi: "104px",
+          tinggi: "110px",
         },
       },
       {
@@ -291,7 +291,7 @@ const konten = {
         flip: true,
         mobile: {
           x: 50.2,
-          y: 67.2,
+          y: 66.2,
           rotasi: 0,
           z: 5,
           tampil: true,
