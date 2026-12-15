@@ -1,20 +1,75 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Portofolio Game — Firmas Ferdiasnya
 
-# Run and deploy your AI Studio app
+Website portofolio game indie karya Firmas Ferdiasnya. Tampilan poster panel monokrom dengan aksen merah. Semua konten (teks, daftar game, galeri, stiker, kontak) dibaca dari satu file: `public/content.js`.
 
-This contains everything you need to run your app locally.
+## Fitur
 
-View your app in AI Studio: https://ai.studio/apps/444e69ce-37b6-41a4-9722-32bb302f2552
+- Halaman satu layar gulir: Hero, daftar Game, Tentang, Galeri, dan Kontak.
+- Detail game dengan modal: deskripsi lengkap, screenshot gameplay, tautan, dan trailer.
+- Dekorasi stiker dan maskot yang bisa diatur posisi, ukuran, rotasi, dan lapisannya.
+- Layout HP terpisah: stiker bisa diatur khusus untuk tampilan portrait HP.
+- Editor visual di `/edit.html`: klik teks untuk mengubahnya, seret stiker, lalu simpan ke `content.js`.
+- Alat bantu di `/tambah.html`: tambah, edit, dan hapus karya atau dekorasi tanpa menulis kode.
+- Responsif, animasi scroll ringan, dan dukungan `prefers-reduced-motion`.
 
-## Run Locally
+## Teknologi
 
-**Prerequisites:**  Node.js
+- React 19 + TypeScript
+- Vite 8
+- Tailwind CSS 4
+- lucide-react (ikon) dan motion (animasi)
 
+## Menjalankan Lokal
 
-1. Install dependencies:
+**Prasyarat:** Node.js dan npm.
+
+1. Instal dependensi:
    `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
+2. Jalankan server pengembangan:
    `npm run dev`
+3. Buka `http://localhost:3000`.
+
+Tidak perlu API key untuk menjalankan website ini. File `.env.local` hanya dipakai oleh AI Studio.
+
+## Script
+
+| Perintah | Fungsi |
+| --- | --- |
+| `npm run dev` | Jalankan server pengembangan di port 3000 |
+| `npm run build` | Buat build produksi ke folder `dist/` |
+| `npm run preview` | Lihat hasil build secara lokal |
+| `npm run lint` | Cek tipe TypeScript (`tsc --noEmit`) |
+| `npm run clean` | Hapus `dist/` dan `server.js` |
+
+## Mengubah Konten
+
+- **Langsung di file:** edit `public/content.js`. Teks ditulis di antara tanda kutip. Gambar disimpan di `public/assets/`, lalu tulis path-nya, misalnya `"assets/screenshot-1.jpg"`.
+- **Lewat editor visual:** buka `/edit.html` setelah `npm run dev`. Perubahan disimpan ke `public/content.js` atau diunduh sebagai file.
+- **Tambah karya atau dekorasi:** buka `/tambah.html`.
+- **Data default dan tipe:** ada di `src/data/portfolioData.ts`. Bila `content.js` kosong atau sebagian, website memakai nilai default dari file ini.
+
+## Struktur Folder
+
+```
+public/
+  content.js          Isi website (teks, game, galeri, dekorasi, kontak)
+  assets/             Gambar, tekstur, dan ornamen
+  edit.html, edit.js  Editor visual
+  tambah.html, tambah.js  Alat tambah karya dan dekorasi
+src/
+  App.tsx             Halaman utama
+  components/         DynamicCursor, GameModal
+  data/               Data default dan tipe konten
+  index.css           Gaya halaman
+  main.tsx            Titik masuk React
+index.html            HTML utama dan font
+```
+
+## Deploy
+
+Proyek ini siap untuk Vercel. Konfigurasi ada di `vercel.json`:
+
+- Build command: `npm run build`
+- Output directory: `dist`
+
+Impor repositori ini di Vercel, lalu deploy.
