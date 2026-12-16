@@ -30,10 +30,10 @@ const konten = {
     tagline: "Game independen yang saya bangun sendiri, satu pixel demi satu pixel.",
     deskripsi: "Seorang individu, bukan studio: mahasiswa Teknik Informatika Universitas Negeri Surabaya (UNESA) yang mengerjakan game dari desain, kode, sampai audio sendiri.",
     lokasi: "Gresik, Indonesia",
-    email: "24051204025@mhs.unesa.ac.id",
+    email: "firmasferdiansya986@gmail.com",
     tombolHeader: {
       teks: "Hubungi Saya",
-      url: "mailto:24051204025@mhs.unesa.ac.id",
+      url: "mailto:firmasferdiansya986@gmail.com",
     },
   },
 
@@ -286,7 +286,7 @@ const konten = {
     deskripsi: "Terbuka untuk kerja sama desain level, kontrak pemrograman gameplay jangka pendek, atau sekadar ngobrol soal game. Balasan biasanya dalam 1–2 hari.",
     tombol: {
       teks: "Kirim Email",
-      url: "mailto:24051204025@mhs.unesa.ac.id",
+      url: "mailto:firmasferdiansya986@gmail.com",
     },
     tautan: [
       {

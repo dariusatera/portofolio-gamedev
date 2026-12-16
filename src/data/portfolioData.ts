@@ -127,10 +127,10 @@ export const portfolioData: PortfolioData = {
     deskripsi:
       'Seorang individu, bukan studio: mahasiswa Teknik Informatika Universitas Negeri Surabaya (UNESA) yang mengerjakan game dari desain, kode, sampai audio sendiri.',
     lokasi: 'Gresik, Indonesia',
-    email: '24051204025@mhs.unesa.ac.id',
+    email: 'firmasferdiansya986@gmail.com',
     tombolHeader: {
       teks: 'Hubungi Saya',
-      url: 'mailto:24051204025@mhs.unesa.ac.id',
+      url: 'mailto:firmasferdiansya986@gmail.com',
     },
   },
   pembuka: {
@@ -318,7 +318,7 @@ export const portfolioData: PortfolioData = {
       'Terbuka untuk kerja sama desain level, kontrak pemrograman gameplay jangka pendek, atau sekadar ngobrol soal game. Balasan biasanya dalam 1–2 hari.',
     tombol: {
       teks: 'Kirim Email',
-      url: 'mailto:24051204025@mhs.unesa.ac.id',
+      url: 'mailto:firmasferdiansya986@gmail.com',
     },
     tautan: [
       { teks: 'itch.io', url: '#' },
