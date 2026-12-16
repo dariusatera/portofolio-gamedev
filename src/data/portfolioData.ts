@@ -130,7 +130,7 @@ export const portfolioData: PortfolioData = {
     email: 'firmasferdiansya986@gmail.com',
     tombolHeader: {
       teks: 'Hubungi Saya',
-      url: 'mailto:firmasferdiansya986@gmail.com',
+      url: 'https://mail.google.com/mail/?view=cm&fs=1&to=firmasferdiansya986@gmail.com&su=Halo%20Firmas%2C%20dari%20portofolio%20game%20kamu&body=Halo%20Firmas%2C%0A%0ANama%20saya%20%5Bisi%20nama%20kamu%5D.%20Saya%20melihat%20portofolio%20game%20kamu%20dan%20ingin%20%5Bkerja%20sama%20%2F%20bertanya%20%2F%20memberi%20feedback%5D.%0A%0ADetail%3A%0A%0ATerima%20kasih.%0A%0ASalam%2C%0A%5Bisi%20nama%20kamu%5D',
     },
   },
   pembuka: {
@@ -318,7 +318,7 @@ export const portfolioData: PortfolioData = {
       'Terbuka untuk kerja sama desain level, kontrak pemrograman gameplay jangka pendek, atau sekadar ngobrol soal game. Balasan biasanya dalam 1–2 hari.',
     tombol: {
       teks: 'Kirim Email',
-      url: 'mailto:firmasferdiansya986@gmail.com',
+      url: 'https://mail.google.com/mail/?view=cm&fs=1&to=firmasferdiansya986@gmail.com&su=Halo%20Firmas%2C%20dari%20portofolio%20game%20kamu&body=Halo%20Firmas%2C%0A%0ANama%20saya%20%5Bisi%20nama%20kamu%5D.%20Saya%20melihat%20portofolio%20game%20kamu%20dan%20ingin%20%5Bkerja%20sama%20%2F%20bertanya%20%2F%20memberi%20feedback%5D.%0A%0ADetail%3A%0A%0ATerima%20kasih.%0A%0ASalam%2C%0A%5Bisi%20nama%20kamu%5D',
     },
     tautan: [
       { teks: 'itch.io', url: '#' },

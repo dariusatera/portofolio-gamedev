@@ -467,7 +467,7 @@ export default function App() {
 
           <div className="hdr-actions">
             {id.tombolHeader && !isEmptyUrl(id.tombolHeader.url) && (
-              <a className="hdr-btn" href={safeUrl(id.tombolHeader.url)}>
+              <a className="hdr-btn" href={safeUrl(id.tombolHeader.url)} target="_blank" rel="noopener noreferrer">
                 <span data-edit-text={edText('identitas.tombolHeader.teks')}>
                   {id.tombolHeader.teks}
                 </span>
@@ -504,6 +504,8 @@ export default function App() {
               <a
                 className="mobile-nav-link mobile-nav-cta"
                 href={safeUrl(id.tombolHeader.url)}
+                target="_blank"
+                rel="noopener noreferrer"
                 onClick={() => setMenuOpen(false)}
               >
                 <span>{id.tombolHeader.teks}</span>
@@ -1105,7 +1107,7 @@ export default function App() {
                 </h2>
                 <p data-edit-text={edText('kontak.deskripsi')}>{k.deskripsi}</p>
                 {k.tombol?.teks && !isEmptyUrl(k.tombol.url) && (
-                  <a className="btn btn-solid" href={safeUrl(k.tombol.url)}>
+                  <a className="btn btn-solid" href={safeUrl(k.tombol.url)} target="_blank" rel="noopener noreferrer">
                     <span data-edit-text={edText('kontak.tombol.teks')}>{k.tombol.teks}</span>
                     <span className="arw">→</span>
                   </a>
@@ -1129,7 +1131,7 @@ export default function App() {
                 ) : (
                   <div className="side-meta">
                     <span className="micro">// Channels</span>
-                    <a href={`mailto:${id.email}`}>
+                    <a href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(id.email)}`} target="_blank" rel="noopener noreferrer">
                       <span>Email</span>
                       <span>↗</span>
                     </a>
