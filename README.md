@@ -1,6 +1,6 @@
-# Portofolio Game — Firmas Ferdiasnya
+# Portofolio Game — Firmas Ferdiansya
 
-Website portofolio game indie karya Firmas Ferdiasnya. Tampilan poster panel monokrom dengan aksen merah. Semua konten (teks, daftar game, galeri, stiker, kontak) dibaca dari satu file: `public/content.js`.
+Website portofolio game indie karya Firmas Ferdiansya. Tampilan poster panel monokrom dengan aksen merah. Semua konten (teks, daftar game, galeri, stiker, kontak) dibaca dari satu file: `public/content.js`.
 
 ## Fitur
 

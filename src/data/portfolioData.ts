@@ -121,7 +121,7 @@ export interface PortfolioData {
 
 export const portfolioData: PortfolioData = {
   identitas: {
-    nama: 'Firmas Ferdiasnya',
+    nama: 'Firmas Ferdiansya',
     inisial: 'FF',
     tagline: 'Game independen yang saya bangun sendiri, satu pixel demi satu pixel.',
     deskripsi:
@@ -206,7 +206,7 @@ export const portfolioData: PortfolioData = {
     judul: 'Siapa yang membuat ini',
     gambar: 'assets/foto-firmas.webp',
     paragraf: [
-      'Halo, saya Firmas Ferdiasnya — seorang individu, bukan studio. Semua game di halaman ini saya kerjakan sendiri: mulai dari ide, desain level, pemrograman gameplay, UI, sampai audio.',
+      'Halo, saya Firmas Ferdiansya — seorang individu, bukan studio. Semua game di halaman ini saya kerjakan sendiri: mulai dari ide, desain level, pemrograman gameplay, UI, sampai audio.',
       'Saat ini saya menempuh studi Teknik Informatika di Universitas Negeri Surabaya (UNESA). Membuat game adalah cara saya menerapkan hal-hal yang saya pelajari di kelas ke dalam proyek nyata yang bisa dimainkan orang lain.',
       'Fokus saya sederhana — game pendek dengan ide yang jelas, yang tidak meminta pemain menghabiskan 40 jam untuk memahami ceritanya. Saya terbuka untuk masukan, kolaborasi, dan proyek sampingan.',
     ],
@@ -331,7 +331,7 @@ export const portfolioData: PortfolioData = {
       { teks: 'Bluesky', url: '#' },
     ],
   },
-  footer: '© 2026 Firmas Ferdiasnya. Dibuat sendiri dengan sedikit kopi.',
+  footer: '© 2026 Firmas Ferdiansya. Dibuat sendiri dengan sedikit kopi.',
 };
 
 export function safeUrl(u?: string | null): string {
