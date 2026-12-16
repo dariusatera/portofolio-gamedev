@@ -19,6 +19,8 @@ export interface GameItem {
   deskripsi: string;
   gambar: string;
   trailer?: string;
+  /** Link video demo per game: Google Drive, YouTube, atau file mp4/webm. Kosong/tidak diisi = tidak tampil. */
+  videoDemo?: string;
   tautan?: LinkItem[];
   screenshots?: ScreenshotItem[];
 }
@@ -162,6 +164,7 @@ export const portfolioData: PortfolioData = {
       tahun: '1945',
       deskripsi: 'ga mau kasih deskripsi',
       gambar: BAGAS_COVER,
+      videoDemo: '',
       trailer: 'https://youtu.be/ljJNuAb55kE?si=-Kx8oJ6oJ6S119nF',
       tautan: [
         {
@@ -184,6 +187,7 @@ export const portfolioData: PortfolioData = {
       deskripsi:
         'SABRR.. NANTI JUGA NYERANG adalah sebuah proyek eksperimental sekaligu sebagai project akademis ujian akhir saya, game bergenre Turn-Based Strategy RPG yang dibangun menggunakan bahasa pemrograman Python dan library Pygame. Game ini berfokus pada manajemen sumber daya party, strategi pemilihan aksi, dan ketahanan (survival) di dalam penjelajahan sebuah dungeon yang berbahaya.',
       gambar: SABRR_COVER,
+      videoDemo: '',
       tautan: [
         {
           teks: 'Github >>',
@@ -199,6 +203,7 @@ export const portfolioData: PortfolioData = {
       deskripsi:
         'Ini adalah proyek eksperimental seru-seruan untuk menguji integrasi pipeline Pixel Art (Aseprite) ke Godot Engine 4 Di game ini, kamu bakal mengendalikan seorang Witch yang tiba-tiba spawn di tengah map misterius. Gak lama kemudian, clone Witch musuh bakal bermunculan secara acak dan langsung mengejar kamu! Tugasmu? Bantai mereka semua pakai tembakan Fireball sebanyak-banyaknya! 💥 Jangan khawatir, Witch kamu immortal alias kebal dan nggak bisa mati kok, jadi game ini murni jadi arena sandbox yang asik buat seru-seruan, eksperimen mekanik combat, dan mengasah logika game development!',
       gambar: GODOT_COVER,
+      videoDemo: '',
     },
   ],
   tentang: {
@@ -346,4 +351,62 @@ export function safeUrl(u?: string | null): string {
 export function isEmptyUrl(u?: string | null): boolean {
   const v = String(u ?? '').trim();
   return !v || v === '#' || v === 'javascript:void(0)';
+}
+
+export type VideoKind = 'drive' | 'youtube' | 'file';
+
+export interface VideoEmbed {
+  jenis: VideoKind;
+  /** URL siap pakai untuk <iframe>/<video>. */
+  src: string;
+  /** Thumbnail video bila tersedia (Drive/YouTube), untuk poster klik-putar. */
+  poster?: string;
+  id?: string;
+}
+
+/** Ambil ID file dari link Google Drive apa pun bentuknya, atau dari ID mentah. */
+export function driveFileId(input?: string | null): string | null {
+  const v = String(input ?? '').trim();
+  if (!v || v === '#') return null;
+  const fileMatch = v.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/i);
+  if (fileMatch) return fileMatch[1];
+  const queryMatch = v.match(/drive\.google\.com\/(?:open|uc)\?[^#]*\bid=([A-Za-z0-9_-]+)/i);
+  if (queryMatch) return queryMatch[1];
+  if (/^[A-Za-z0-9_-]{20,}$/.test(v)) return v;
+  return null;
+}
+
+/** Ubah link video (Drive/YouTube/file mp4-webm) menjadi embed player. Input tak dikenal -> null. */
+export function videoEmbed(input?: string | null): VideoEmbed | null {
+  const v = String(input ?? '').trim();
+  if (!v || v === '#') return null;
+
+  const driveId = driveFileId(v);
+  if (driveId) {
+    return {
+      jenis: 'drive',
+      id: driveId,
+      src: `https://drive.google.com/file/d/${driveId}/preview`,
+      poster: `https://drive.google.com/thumbnail?id=${driveId}&sz=w1200`,
+    };
+  }
+
+  const ytMatch = v.match(
+    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i
+  );
+  if (ytMatch) {
+    const id = ytMatch[1];
+    return {
+      jenis: 'youtube',
+      id,
+      src: `https://www.youtube-nocookie.com/embed/${id}?rel=0`,
+      poster: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+    };
+  }
+
+  if (/^https?:\/\/[^\s]+\.(mp4|webm)(?:[?#].*)?$/i.test(v)) {
+    return { jenis: 'file', src: v };
+  }
+
+  return null;
 }

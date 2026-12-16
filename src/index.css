@@ -1661,6 +1661,100 @@ section {
   font-weight: 700;
 }
 
+.gmodal-video {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gmodal-video-box {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #111;
+  border: 3px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  overflow: hidden;
+}
+
+.gmodal-video-box iframe,
+.gmodal-video-box video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border: 0;
+  background: #000;
+}
+
+.gmodal-video-poster {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  position: relative;
+  background: #111;
+  cursor: pointer;
+}
+
+.gmodal-video-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gmodal-video-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 62px;
+  height: 62px;
+  display: grid;
+  place-items: center;
+  background: var(--spot);
+  color: #fff;
+  border: 3px solid #fff;
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.45);
+  font-size: 22px;
+  line-height: 1;
+  padding-left: 4px;
+  transition: transform 0.15s;
+}
+
+.gmodal-video-poster:hover .gmodal-video-play {
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+.gmodal-video-cap {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 5px 8px;
+}
+
+.gmodal-video-link {
+  align-self: flex-start;
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  border-bottom: 2px solid var(--spot);
+  text-decoration: none;
+}
+
+.gmodal-video-link:hover {
+  color: var(--spot);
+}
+
 /* ---------- tentang (latar gelap) ---------- */
 .about {
   background: var(--ink);
