@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { GameItem, isEmptyUrl, safeUrl, videoEmbed } from '../data/portfolioData';
+import { GameItem, isEmptyUrl, safeUrl } from '../data/portfolioData';
 
 interface ModalSlide {
   gambar: string;
@@ -17,8 +17,6 @@ interface GameModalProps {
 export function GameModal({ game, gameIndex, initialOpenShots, onClose }: GameModalProps) {
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const [slideIdx, setSlideIdx] = useState(0);
-  const [videoPlaying, setVideoPlaying] = useState(false);
-  const [posterFailed, setPosterFailed] = useState(false);
 
   const slides: ModalSlide[] = useMemo(() => {
     if (!game) return [];
@@ -48,8 +46,6 @@ export function GameModal({ game, gameIndex, initialOpenShots, onClose }: GameMo
     if (!game) return;
     const startIdx = initialOpenShots && game.gambar && slides.length > 1 ? 1 : 0;
     setSlideIdx(startIdx);
-    setVideoPlaying(false);
-    setPosterFailed(false);
   }, [game, initialOpenShots, slides.length]);
 
   useEffect(() => {
@@ -88,18 +84,6 @@ export function GameModal({ game, gameIndex, initialOpenShots, onClose }: GameMo
 
   const externalLinks = (game.tautan || []).filter((l) => l?.teks && !isEmptyUrl(l.url));
   const hasTrailer = Boolean(game.trailer && !isEmptyUrl(game.trailer));
-
-  const video = videoEmbed(game.videoDemo);
-  const videoPosterSrc =
-    video && !posterFailed && video.poster ? video.poster : game.gambar ? safeUrl(game.gambar) : '';
-  const videoOriginal = String(game.videoDemo ?? '').trim();
-  const showVideoLink = /^https?:\/\//i.test(videoOriginal);
-  const videoLinkLabel =
-    video?.jenis === 'youtube'
-      ? 'Buka di YouTube ↗'
-      : video?.jenis === 'file'
-        ? 'Buka file video ↗'
-        : 'Buka di Google Drive ↗';
 
   return (
     <div
@@ -224,64 +208,6 @@ export function GameModal({ game, gameIndex, initialOpenShots, onClose }: GameMo
             </h3>
 
             <p className="gmodal-desc">{game.deskripsi}</p>
-
-            {video && (
-              <div className="gmodal-video">
-                <span className="micro">// Video Demo</span>
-                <div className="gmodal-video-box">
-                  {videoPlaying ? (
-                    video.jenis === 'file' ? (
-                      <video
-                        src={video.src}
-                        poster={videoPosterSrc || undefined}
-                        controls
-                        autoPlay
-                        playsInline
-                        preload="metadata"
-                      />
-                    ) : (
-                      <iframe
-                        src={video.src}
-                        title={`Video demo ${game.judul}`}
-                        allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-                        allowFullScreen
-                        referrerPolicy="strict-origin-when-cross-origin"
-                      />
-                    )
-                  ) : (
-                    <button
-                      type="button"
-                      className="gmodal-video-poster"
-                      onClick={() => setVideoPlaying(true)}
-                      aria-label={`Putar video demo ${game.judul}`}
-                    >
-                      {videoPosterSrc && (
-                        <img
-                          src={videoPosterSrc}
-                          alt=""
-                          decoding="async"
-                          onError={() => setPosterFailed(true)}
-                        />
-                      )}
-                      <span className="gmodal-video-play" aria-hidden="true">
-                        ▶
-                      </span>
-                      <span className="gmodal-video-cap">Putar Video Demo</span>
-                    </button>
-                  )}
-                </div>
-                {showVideoLink && (
-                  <a
-                    className="gmodal-video-link"
-                    href={safeUrl(videoOriginal)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {videoLinkLabel}
-                  </a>
-                )}
-              </div>
-            )}
 
             {(externalLinks.length > 0 || hasTrailer) && (
               <div className="game-links">

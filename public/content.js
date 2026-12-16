@@ -83,19 +83,10 @@ const konten = {
      seluruh daftar dari halaman itu ke sini (dari game: [ sampai ], penutupnya).
      Kalau mau manual: salin satu blok { ... } di bawah, tempel setelah blok
      terakhir, lalu ubah isinya. Blok contoh di bawah boleh diubah atau dihapus.
-
-     VIDEO DEMO per game: isi field videoDemo dengan link Google Drive
-     (file-nya wajib diatur "Anyone with the link can view" / siapa saja
-     yang punya link bisa melihat), contoh:
-       videoDemo: "https://drive.google.com/file/d/ID_FILE/view?usp=sharing",
-     Bentuk link Drive apa pun bisa ditempel (ID-nya dibaca otomatis);
-     link YouTube dan file .mp4/.webm juga bisa. Kosongkan ("") kalau
-     game itu belum punya video demo — pemainnya tidak akan tampil.
      ------------------------------------------------------------------ */
   game: [
     {
       judul: "Hai, Ini Jane",
-      videoDemo: "",
       genre: "Tikus",
       status: "Menyapa",
       tahun: "2026",
@@ -117,7 +108,6 @@ const konten = {
     },
     {
       judul: "SABRR.. NANTI JUGA NYERANG",
-      videoDemo: "",
       genre: "Turn Base",
       status: "Prototipe",
       tahun: "2024",
@@ -132,7 +122,6 @@ const konten = {
     },
     {
       judul: "Godot-2D-Animation-TechDemo",
-      videoDemo: "",
       genre: "Top Down",
       status: "Konsep",
       tahun: "2024",
@@ -147,7 +136,6 @@ const konten = {
     },
     {
       judul: "pibi Cubi Destroyah",
-      videoDemo: "",
       genre: "2d, Top-down, Roguelite",
       status: "Demo Tersedia",
       tahun: "2026",

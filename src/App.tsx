@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom';
 import { Menu, X } from 'lucide-react';
 import { DynamicCursor } from './components/DynamicCursor';
 import { GameModal } from './components/GameModal';
-import { DecoItem, DecoMobileOverride, isEmptyUrl, PortfolioData, portfolioData, safeUrl, videoEmbed } from './data/portfolioData';
+import { DecoItem, DecoMobileOverride, isEmptyUrl, PortfolioData, portfolioData, safeUrl } from './data/portfolioData';
 
 declare global {
   interface Window {
@@ -750,7 +750,6 @@ export default function App() {
                 const no = `0${i + 1}`;
                 const links = (g.tautan || []).filter((l) => l?.teks && !isEmptyUrl(l.url));
                 const hasTrailer = Boolean(g.trailer && !isEmptyUrl(g.trailer));
-                const hasVideoDemo = Boolean(videoEmbed(g.videoDemo));
                 const gameImgKey = `game-${i}`;
 
                 return (
@@ -861,20 +860,8 @@ export default function App() {
                         )}
                       </div>
 
-                      {(shots.length > 0 || links.length > 0 || hasTrailer || hasVideoDemo) && (
+                      {(shots.length > 0 || links.length > 0 || hasTrailer) && (
                         <div className="game-links">
-                          {hasVideoDemo && (
-                            <button
-                              type="button"
-                              className="btn btn-sm btn-solid"
-                              onClick={() =>
-                                !isEditor && setModalState({ idx: i, openShots: false })
-                              }
-                            >
-                              <span>▶ Video Demo</span>
-                              <span className="arw">↗</span>
-                            </button>
-                          )}
                           {shots.length > 0 && (
                             <button
                               type="button"
