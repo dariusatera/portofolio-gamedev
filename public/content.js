@@ -152,6 +152,26 @@ const konten = {
         { teks: "Demo", url: "https://live-wallpaper-erpin.vercel.app/" },
       ],
     },
+    {
+      judul: "Darkness Rex — Smoke Beast",
+      genre: "2.5D Isometric Action",
+      status: "Demo Tersedia",
+      tahun: "2026",
+      deskripsi: "Darkness Rex adalah game action isometrik pixel-art 2.5D di mana kamu mengendalikan Smoke Beast T-Rex raksasa yang diliputi asap badai gelap. Berlari, menginjak, dan menghancurkan peternakan yang bisa dihancurkan — silo, rumah kaca, menara air, pagar, tiang listrik — dengan empat kemampuan: Meteor Slam, Smoke Slash, Comet Dash, dan Black Flame Breath. Tidak ada musuh, nyawa, atau kalah: santai, mainkan sesukamu, lalu Reset Farm untuk mengulang.",
+      gambar: "assets/darkness-rex/title-screen.jpg",
+      tautan: [
+        { teks: "Mainkan Demo", url: "https://draknessrex.vercel.app" },
+        { teks: "Github >>", url: "https://github.com/dariusatera/Drakness_Rex" },
+      ],
+      screenshots: [
+        { judul: "Title screen", gambar: "assets/darkness-rex/title-screen.jpg" },
+        { judul: "Meteor Slam — Stage 2", gambar: "assets/darkness-rex/meteor-slam-stage-2.jpg" },
+        { judul: "Black Flame Breath", gambar: "assets/darkness-rex/black-flame-breath.jpg" },
+        { judul: "Blazing Shadow-Wing Skim", gambar: "assets/darkness-rex/wing-skim.jpg" },
+        { judul: "Comet Dash", gambar: "assets/darkness-rex/comet-dash.jpg" },
+        { judul: "Smoke Slash", gambar: "assets/darkness-rex/smoke-slash.jpg" },
+      ],
+    },
   ],
 
 
